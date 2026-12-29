@@ -61,6 +61,23 @@ describe('drawMascot options', () => {
     expect(drawMascot({}, { size: 99999 })).toContain('width="2048"');
   });
 
+  it('keeps the sheen inside the body for every shape', () => {
+    for (const shape of SHAPES) {
+      const svg = drawMascot({ shape });
+      const id = svg.match(/<clipPath id="(chirpling-body-[a-z0-9]+)">/)?.[1];
+      expect(id).toBeTruthy();
+      expect(svg).toContain(`<g clip-path="url(#${id})"><path`);
+      expect(svg).toMatch(/<g clip-path="url\(#chirpling-body-[a-z0-9]+\)"><path [^>]*fill="#fff" opacity=".14"/);
+    }
+  });
+
+  it('gives each look its own clip id, so a hidden mascot cannot break another', () => {
+    const id = (look: Parameters<typeof drawMascot>[0]) => drawMascot(look).match(/<clipPath id="([^"]+)"/)?.[1];
+    expect(id({ shape: 'drop', color: '#4aa8ff' })).toBe(id({ shape: 'drop', color: '#4aa8ff' }));
+    expect(id({ shape: 'drop', color: '#4aa8ff' })).not.toBe(id({ shape: 'drop', color: '#ff6f91' }));
+    expect(id({ shape: 'drop', mood: 'idle' })).not.toBe(id({ shape: 'drop', mood: 'happy' }));
+  });
+
   it('moves parts of the mascot, never the whole drawing', () => {
     // The outer <svg> carries class="m-<mood>", so a rule for .m-<mood> itself would swing everything.
     for (const mood of MOODS) expect(MOTION_CSS).not.toMatch(new RegExp(`\\.m-${mood}(?=[,{])`));

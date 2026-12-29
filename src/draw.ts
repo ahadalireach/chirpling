@@ -372,6 +372,9 @@ export function drawMascot(input: MascotLook = {}, opts: DrawOptions = {}): stri
   const label = l.label ? `role="img" aria-label="${esc(l.label)}"` : 'aria-hidden="true"';
   const px = opts.size && Number.isFinite(opts.size) ? Math.min(2048, Math.max(8, Math.round(opts.size))) : 0;
   const size = px ? ` width="${px}" height="${Math.round((px * 140) / 136)}"` : '';
+  // One clip id per look. Ids are shared page-wide, and if the first copy of an id is hidden (display: none),
+  // browsers drop the clip for every mascot using it. The same look still gets the same id, so output stays repeatable.
+  const clip = `chirpling-body-${hash(JSON.stringify(l)).toString(36)}`;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -24 136 140"${size} ${label} class="m-svg m-${l.mood}">` +
     (opts.animate ? `<style>${MOTION_CSS}</style>` : '') +
@@ -381,7 +384,9 @@ export function drawMascot(input: MascotLook = {}, opts: DrawOptions = {}): stri
     arms(l, def) +
     `<g class="m-breath">` +
     `<path d="${def.path}" fill="${l.color}"/>` +
-    `<path d="${def.path}" fill="#fff" opacity=".14" transform="translate(-5 -6) scale(.92)" style="transform-origin:60px 60px"/>` +
+    // The sheen is the body moved up-left, clipped to the body so its edge doesn't show outside on dark pages.
+    `<clipPath id="${clip}"><path d="${def.path}"/></clipPath>` +
+    `<g clip-path="url(#${clip})"><path d="${def.path}" fill="#fff" opacity=".14" transform="translate(-5 -6) scale(.92)" style="transform-origin:60px 60px"/></g>` +
     feet(l, def) +
     `<g class="m-face">` +
     `<g class="m-eyes">${eyes(l)}</g>` +
