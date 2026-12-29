@@ -1,5 +1,5 @@
 import {
-  ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, lookFromSeed, MOODS, PALETTES, SHAPES, unlockVoice, VOICES,
+  ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, lookFromSeed, MOODS, MOTION_CSS, PALETTES, SHAPES, unlockVoice, VOICES,
   type MascotElement, type Mood,
 } from '../src/index.js';
 import { SITE, ui } from './i18n';
@@ -104,6 +104,47 @@ function startHeroLater(): void {
   resumeTimer = window.setTimeout(startHero, 5000);
 }
 
+// Visitors type a line and the hero says it (aloud too, when sound is on). The loop waits meanwhile.
+const sayForm = $<HTMLFormElement>('#sayForm');
+const sayText = $<HTMLInputElement>('#sayText');
+sayText.addEventListener('focus', () => {
+  stopHero();
+  clearTimeout(resumeTimer);
+});
+sayText.addEventListener('input', () => {
+  if (sayText.value.trim() && hero.getAttribute('mood') !== 'thinking') hero.setAttribute('mood', 'thinking');
+});
+sayForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = sayText.value.trim().slice(0, 60);
+  if (!text) return sayText.focus();
+  unlockVoice();
+  stopHero();
+  clearTimeout(resumeTimer);
+  setScene(0);
+  const run = heroRun;
+  const mood: Mood = /\?$/.test(text) ? 'confused' : /!$/.test(text) ? 'celebrate' : 'happy';
+  typedBusy = true;
+  void hero.say(text, { mood }).then(() => {
+    typedBusy = false;
+    if (run === heroRun && document.activeElement !== sayText) startHeroLater();
+  });
+  sayText.select();
+});
+let typedBusy = false;
+sayText.addEventListener('blur', () => {
+  if (!typedBusy) startHeroLater();
+});
+
+// A soft light in the mascot's own colour follows the pointer over cards marked .glow.
+document.addEventListener('pointermove', (e) => {
+  const el = (e.target as Element | null)?.closest?.('.glow') as HTMLElement | null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--x', `${Math.round(e.clientX - r.left)}px`);
+  el.style.setProperty('--y', `${Math.round(e.clientY - r.top)}px`);
+}, { passive: true });
+
 // ---------- mood strip ----------
 
 const stripLooks: Array<[string, string, string]> = [
@@ -115,7 +156,8 @@ MOODS.forEach((mood, i) => {
   const [shape, color, accent] = stripLooks[i % stripLooks.length];
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'strip-item';
+  b.className = 'strip-item glow';
+  b.style.setProperty('--glow', color);
   b.innerHTML = `<chirp-ling shape="${shape}" mood="${mood}" color="${color}" accent="${accent}" size="76" label=""></chirp-ling>${mood}`;
   b.addEventListener('click', () => {
     unlockVoice();
@@ -300,10 +342,27 @@ const SAMPLE_SEEDS = ['Ada', 'Bilal', 'Chen', 'Dana', 'Emeka', 'Freya', 'Gabriel
 const seedGrid = $('#seedGrid');
 const seedInput = $<HTMLInputElement>('#seedInput');
 
+// What a seed card does while the pointer (or keyboard focus) is on it.
+const hoverMoods: Mood[] = ['wave', 'happy', 'love', 'celebrate', 'wink', 'surprised'];
+
+/** Plays a lively mood while the card is hovered or focused, then goes back to idle. */
+function liven(card: HTMLElement, m: Element, mood: Mood): void {
+  const on = () => m.setAttribute('mood', mood);
+  const off = () => {
+    if (!card.matches(':hover') && document.activeElement !== card) m.setAttribute('mood', 'idle');
+  };
+  card.addEventListener('pointerenter', on);
+  card.addEventListener('focus', on);
+  card.addEventListener('pointerleave', off);
+  card.addEventListener('blur', off);
+}
+
+let seedCount = 0;
 function seedCard(seed: string, mine = false): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = mine ? 'seed-card mine' : 'seed-card';
+  b.className = mine ? 'seed-card mine glow' : 'seed-card glow';
+  b.style.setProperty('--glow', lookFromSeed(seed).color ?? '#ff8a4c');
   const m = document.createElement('chirp-ling');
   m.setAttribute('seed', seed);
   m.setAttribute('size', mine ? '128' : '64');
@@ -312,6 +371,7 @@ function seedCard(seed: string, mine = false): HTMLButtonElement {
   const name = document.createElement('span');
   name.textContent = seed;
   b.append(m, name);
+  liven(b, m, mine ? 'wave' : hoverMoods[seedCount++ % hoverMoods.length]);
   b.addEventListener('click', () => {
     const l = lookFromSeed(b.querySelector('span')!.textContent || '');
     setState({ shape: l.shape, face: l.face, accessory: l.accessory, color: l.color, accent: l.accent, ink: l.ink, mood: 'happy' });
@@ -327,10 +387,81 @@ function showSeed(): void {
   const seed = seedInput.value.trim() || seedInput.placeholder;
   mine.querySelector('chirp-ling')!.setAttribute('seed', seed);
   mine.querySelector('span')!.textContent = seed;
+  mine.style.setProperty('--glow', lookFromSeed(seed).color ?? '#ff8a4c');
   $('#seedCode').textContent = `<chirp-ling seed="${seed.replace(/"/g, '&quot;')}"></chirp-ling>`;
 }
 seedInput.addEventListener('input', showSeed);
 showSeed();
+
+// ---------- "where it fits": still until hovered ----------
+
+for (const li of $$('.fits-list li')) {
+  const m = li.querySelector('chirp-ling');
+  if (!m) continue;
+  li.addEventListener('pointerenter', () => m.removeAttribute('still'));
+  li.addEventListener('pointerleave', () => m.setAttribute('still', ''));
+}
+
+// ---------- parade: two slow rows of random designs under the hero ----------
+
+const parade = $('#parade');
+const pick = <V>(list: readonly V[]): V => list[Math.floor(Math.random() * list.length)];
+type ParadeLook = { shape: string; face: string; accessory: string; mood: Mood; color: string; accent: string; ink: string };
+
+function paradeItem(l: ParadeLook): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'parade-item';
+  b.setAttribute('aria-label', `${parade.dataset.open}: ${l.shape}, ${l.mood}`);
+  b.innerHTML = drawMascot({ ...l, label: '' } as never, { size: 76 });
+  b.addEventListener('click', () => {
+    unlockVoice();
+    setState({ shape: l.shape, face: l.face, accessory: l.accessory, color: l.color, accent: l.accent, ink: l.ink, mood: l.mood } as Partial<State>);
+    $('#build').scrollIntoView({ block: 'start' });
+  });
+  return b;
+}
+
+// Each row holds one set of cards plus a copy of it, and slides by one set's width, so the loop is seamless.
+// The copy is hidden from screen readers and the keyboard.
+const paradeRows = $$('.parade-track', parade).map((track) => {
+  const set = document.createElement('div');
+  set.className = 'parade-set';
+  const copy = document.createElement('div');
+  copy.className = 'parade-set';
+  copy.setAttribute('aria-hidden', 'true');
+  copy.inert = true;
+  track.append(set, copy);
+  return { track, set, copy };
+});
+
+/** Tops each set up until it is wider than the screen (a card is at most 110 px with its gap, 94 px on phones). */
+function fillParade(width: number): void {
+  const want = Math.max(14, Math.ceil(width / 94) + 2);
+  paradeRows.forEach(({ track, set, copy }, row) => {
+    while (set.children.length < want) {
+      const [color, accent, ink] = pick(PALETTES);
+      const item = paradeItem({ shape: pick(SHAPES), face: pick(FACES), accessory: pick(ACCESSORIES), mood: pick(MOODS), color, accent, ink });
+      set.append(item);
+      copy.append(item.cloneNode(true));
+    }
+    // The same speed on every screen: longer rows take longer to go round.
+    track.style.animationDuration = `${set.children.length * (row ? 5.7 : 5)}s`;
+  });
+}
+fillParade(Math.max(screen.width || 0, innerWidth));
+addEventListener('resize', () => fillParade(innerWidth), { passive: true });
+
+// The package's motion rules, scoped to the parade card under the pointer or with keyboard focus.
+const scope = '.parade-item:is(:hover,:focus-visible) ';
+const scoped = MOTION_CSS.split('\n')
+  .filter((l) => l.trim() && !l.startsWith('@media'))
+  .map((l) => (l.startsWith('@keyframes') ? l : l.replace(/([^{}]+)\{([^{}]*)\}/g, (_, sel: string, body: string) =>
+    `${sel.split(',').map((x) => scope + x.trim()).join(',')}{${body}}`)))
+  .join('\n');
+const motion = document.createElement('style');
+motion.textContent = `@media (prefers-reduced-motion: no-preference){${scoped.replace(/@keyframes[^\n]*\n?/g, '')}}\n${scoped.match(/@keyframes[^\n]*/g)?.join('\n') ?? ''}`;
+document.head.append(motion);
 
 // ---------- share via URL ----------
 

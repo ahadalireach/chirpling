@@ -29,12 +29,30 @@
           <div class="scene scene-code" aria-hidden="true"><code>&lt;chirp-ling&gt;</code></div>
           <chirp-ling id="hero" shape="pebble" mood="wave" accessory="sprout" size="clamp(130px, 16vw, 180px)" bubble="top" follow label="{{a:hero.label}}"></chirp-ling>
         </div>
+        <form class="say-form" id="sayForm" autocomplete="off">
+          <input id="sayText" class="text" type="text" maxlength="60" enterkeyhint="send" spellcheck="false" placeholder="{{a:say.label}}" aria-label="{{a:say.label}}" />
+          <button class="btn primary" type="submit">{{say.button}}</button>
+        </form>
         <figcaption>
           <button type="button" id="sound" class="sound" aria-pressed="false">{{ICON:soundoff}}{{ICON:soundon}}<span>{{SOUND_OFF}}</span></button>
           <span>{{hero.poke}}</span>
         </figcaption>
       </figure>
     </section>
+
+    <div class="band">
+      <div class="parade" id="parade" role="group" aria-label="{{a:parade.label}}" data-open="{{a:hero.open}}">
+        <div class="parade-track" data-dir="left"></div>
+        <div class="parade-track" data-dir="right"></div>
+      </div>
+      <ul class="facts wrap">
+        <li>{{facts.designs}}</li>
+        <li>{{facts.moods}}</li>
+        <li>{{facts.size}}</li>
+        <li>{{facts.deps}}</li>
+        <li>{{facts.licence}}</li>
+      </ul>
+    </div>
 
     <section class="moods wrap tint tint-warm reveal" aria-labelledby="moods-title">
       <div class="head">

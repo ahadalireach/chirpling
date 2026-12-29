@@ -120,6 +120,10 @@ h3 { font-size: 18px; }
 .hero-figure { margin: 0; display: grid; justify-items: center; gap: 18px; }
 .hero-figure #hero { cursor: pointer; position: relative; z-index: 1; }
 .hero-figure figcaption { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; color: var(--muted); }
+/* Type a line, the hero says it. Same width as the window above it. */
+.say-form { display: flex; gap: 8px; width: min(100%, 440px); margin-top: -6px; }
+.say-form .text { flex: 1; min-width: 0; height: 40px; }
+.say-form .btn { flex: none; }
 
 /* The little window around the hero: each line it says shows one place a mascot lives. */
 .stage {
@@ -327,6 +331,49 @@ td:first-child { white-space: nowrap; }
 .seed-card:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-2px); }
 .seed-card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seed-card.mine { grid-column: span 2; grid-row: span 2; align-content: center; border-color: var(--line-strong); color: var(--ink); font-weight: 600; }
+/* A soft light in the mascot's own colour follows the pointer (main.ts sets --x, --y and --glow). */
+.glow:hover { background: radial-gradient(160px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--glow, transparent) 24%, transparent), transparent 75%) var(--raised); }
+
+/* Parade: two slow rows of random designs under the hero. Hover pauses it and plays that card's motion. */
+.band { padding: 8px 0 72px; }
+.parade {
+  display: grid; gap: 10px; overflow: hidden; padding: 4px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.parade-track { display: flex; width: max-content; animation: parade 70s linear infinite; }
+.parade-track[data-dir='right'] { animation-direction: reverse; }
+.parade:hover .parade-track, .parade:focus-within .parade-track { animation-play-state: paused; }
+.parade-set { display: flex; gap: 10px; padding-right: 10px; }
+.parade-item {
+  display: grid; place-items: center; width: 100px; height: 100px; padding: 0; flex: none;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); cursor: pointer;
+  transition: border-color 150ms, transform 200ms var(--ease);
+}
+.parade-item:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.parade-item svg { display: block; }
+@keyframes parade { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .parade { overflow-x: auto; }
+  .parade-track { animation: none; }
+  .parade-set[aria-hidden] { display: none; }
+}
+@media (max-width: 560px) {
+  .parade-item { width: 84px; height: 84px; }
+  .parade-item svg { width: 64px; height: 64px; }
+}
+
+/* Real, measured numbers. */
+.facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 0; margin-top: 32px; padding: 0; color: var(--muted); font-size: 15px; }
+.facts li { padding: 0 24px; border-left: 1px solid var(--line); white-space: nowrap; }
+.facts li:first-child { border-left: 0; }
+.facts b { color: var(--ink); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; margin-right: 2px; }
+@media (max-width: 560px) {
+  .band { padding-bottom: 48px; }
+  .facts { gap: 10px 22px; margin-top: 24px; }
+  .facts li { padding: 0; border-left: 0; font-size: 14px; }
+  .facts b { font-size: 20px; }
+}
 @media (max-width: 560px) { .seed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .foot-tm { margin: 0; font-size: 13px; color: var(--muted); max-width: 90ch; }

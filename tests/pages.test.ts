@@ -79,6 +79,19 @@ describe('site pages', () => {
     }
   });
 
+  it('gives the home page the line composer, the parade and true numbers', async () => {
+    const { SHAPES, FACES, ACCESSORIES, MOODS } = await import('../src/draw');
+    const designs = SHAPES.length * FACES.length * ACCESSORIES.length * MOODS.length;
+    for (const p of pages.filter((x) => x.name.endsWith('-home'))) {
+      expect(p.html, p.file).toContain('id="sayForm"');
+      expect(p.html, p.file).toMatch(/<input id="sayText"[^>]*maxlength="60"/);
+      expect(p.html, p.file).toContain('id="parade"');
+      const facts = p.html.match(/<ul class="facts[^"]*">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+      const numbers = [...facts.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1].replace(/&nbsp;/g, '').replace(/[^0-9a-zA-Z]/g, ''));
+      expect(numbers, p.file).toEqual([String(designs), String(MOODS.length), '10kB', '0', 'MIT'].map((n) => n.replace('kB', p.file.startsWith('fr') ? 'ko' : 'kB')));
+    }
+  });
+
   it('lists every page in the sitemap', () => {
     const xml = sitemap('2026-01-01');
     for (const p of pages) expect(xml).toContain(`https://chirpling.vercel.app/${p.file.replace(/index\.html$/, '')}<`);
