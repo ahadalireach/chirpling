@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineMascot, type MascotElement } from '../src/element';
 import { TAG } from '../src/name';
-import { pickVoice, speak, stopSpeaking } from '../src/speech';
+import { pickVoice, speak, speakable, stopSpeaking } from '../src/speech';
 
 // A stand-in for the browser's speech engine: it records what it was asked to say.
 class FakeUtterance {
@@ -95,6 +95,77 @@ describe('pickVoice', () => {
   });
 });
 
+describe('pickVoice in real browser lists', () => {
+  const chromeOnWindows = [
+    voice('Microsoft David - English (United States)', 'en-US', true),
+    voice('Microsoft Zira - English (United States)', 'en-US'),
+    voice('Google Deutsch', 'de-DE', false, false),
+    voice('Google US English', 'en-US', false, false),
+    voice('Google UK English Female', 'en-GB', false, false),
+  ];
+  const edge = [
+    voice('Microsoft David - English (United States)', 'en-US', true),
+    voice('Microsoft Ingrid Online (Natural) - German (Austria)', 'de-AT', false, false),
+    voice('Microsoft Katja Online (Natural) - German (Germany)', 'de-DE', false, false),
+    voice('Microsoft William Multilingual Online (Natural) - English (Australia)', 'en-AU', false, false),
+    voice('Microsoft Ava Multilingual Online (Natural) - English (United States)', 'en-US', false, false),
+    voice('Microsoft Ava Online (Natural) - English (United States)', 'en-US', false, false),
+  ];
+  const mac = [
+    voice('Albert', 'en-US'),
+    voice('Bad News', 'en-US'),
+    voice('Fred', 'en-US'),
+    voice('Samantha', 'en-US', true),
+  ];
+
+  it("prefers Chrome's own voices over the older system ones", () => {
+    expect(pickVoice(chromeOnWindows, '', 'en')?.name).toBe('Google US English');
+    expect(pickVoice(chromeOnWindows, '', 'de')?.name).toBe('Google Deutsch');
+  });
+
+  it('prefers the usual region and a voice made for one language', () => {
+    expect(pickVoice(edge, '', 'en')?.name).toBe('Microsoft Ava Online (Natural) - English (United States)');
+    expect(pickVoice(edge, '', 'de')?.name).toBe('Microsoft Katja Online (Natural) - German (Germany)');
+    expect(pickVoice(edge, '', 'de-AT')?.name).toBe('Microsoft Ingrid Online (Natural) - German (Austria)');
+  });
+
+  it('skips sound-effect and robotic voices unless named', () => {
+    expect(pickVoice(mac, '', 'en')?.name).toBe('Samantha');
+    expect(pickVoice(mac.slice(0, 3), '', 'en')?.name).toBe('Fred');
+    expect(pickVoice(mac, 'Albert')?.name).toBe('Albert');
+  });
+
+  it('keeps the visitor region when they use the same language', () => {
+    const langs = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-GB', 'en']);
+    expect(pickVoice(chromeOnWindows, '', 'en')?.name).toBe('Google UK English Female');
+    langs.mockRestore();
+  });
+});
+
+describe('speakable', () => {
+  it('leaves out emoji, symbols and markdown marks', () => {
+    expect(speakable('Saved ✅ 🎉🎉 **nice**')).toBe('Saved nice');
+    expect(speakable('Hi 👋🏽 → next')).toBe('Hi next');
+    expect(speakable('Great job!!! Really???')).toBe('Great job! Really?');
+    expect(speakable('楽しいね♪☆')).toBe('楽しいね');
+  });
+
+  it('keeps words, numbers, prices and degrees', () => {
+    expect(speakable('It is 20°C and costs $5.')).toBe('It is 20°C and costs $5.');
+    expect(speakable('user_id 3 + 4 = 7')).toBe('user id 3 + 4 = 7');
+  });
+
+  it('reads web addresses without the https part', () => {
+    expect(speakable('See https://www.example.com/ today')).toBe('See example.com today');
+  });
+
+  it('gives nothing for a line of only emoji, so nothing is spoken', async () => {
+    expect(speakable('🎉🎉')).toBe('');
+    await speak('🎉🎉');
+    expect(engine.speak).not.toHaveBeenCalled();
+  });
+});
+
 describe('speak()', () => {
   it('speaks with a voice for the page language and resolves at the end', async () => {
     document.documentElement.lang = 'de';
@@ -180,6 +251,24 @@ describe('<chirp-ling speak>', () => {
     el.hush();
     await second;
     expect(queue).toEqual([]);
+    el.remove();
+  });
+
+  it('says the spoken text when given, while the bubble shows the written one', async () => {
+    const el = make({ speak: '' });
+    const p = el.say('Hi from Chirpling ✨', { speed: 0, spoken: 'Hi from Chirp ling' });
+    expect(queue[0]?.text).toBe('Hi from Chirp ling');
+    finishSpeaking();
+    await p;
+    expect(el.shadowRoot!.querySelector('.text')!.textContent).toBe('Hi from Chirpling ✨');
+    el.remove();
+  });
+
+  it('follows the chirp pitch only a little', () => {
+    const el = make({ speak: '', pitch: '2' });
+    void el.say('Hello', { speed: 0 });
+    expect(queue[0]?.pitch).toBeCloseTo(1.3);
+    el.hush();
     el.remove();
   });
 

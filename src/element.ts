@@ -4,7 +4,7 @@ import { drawMascot, lookFromSeed, normalizeLook, type MascotLook, type Mood } f
 import { playCue, speakChar, VOICES, type Voice } from './voice.js';
 import { TAG } from './name.js';
 import { MOTION_CSS } from './motion.js';
-import { speak, speechAllowed, speechVoices, stopSpeaking } from './speech.js';
+import { speak, speakable, speechAllowed, speechVoices, stopSpeaking } from './speech.js';
 
 const STYLE = `
 :host{display:inline-flex;align-items:center;gap:.6em;font:inherit;color:inherit;vertical-align:middle;--m-size:96px;
@@ -47,6 +47,11 @@ export interface SayOptions {
   speed?: number;
   /** Read the text aloud. Defaults to whether the `speak` attribute is set. */
   speak?: boolean;
+  /**
+   * What the voice says instead of the bubble text, for a name or an abbreviation it would say wrongly.
+   * The bubble still shows `text`.
+   */
+  spoken?: string;
 }
 
 const Base: typeof HTMLElement =
@@ -162,8 +167,12 @@ export class MascotElement extends Base {
 
   /** Changes the mood and plays its sound (if a voice is set). */
   feel(mood: Mood): void {
+    this.#feel(mood, true);
+  }
+
+  #feel(mood: Mood, sound: boolean): void {
     this.mood = mood;
-    playCue(mood, this.#voiceOpts());
+    if (sound) playCue(mood, this.#voiceOpts());
     this.dispatchEvent(new CustomEvent('mascot-mood', { detail: { mood }, bubbles: true }));
   }
 
@@ -173,7 +182,8 @@ export class MascotElement extends Base {
    */
   say(text: string, opts: SayOptions = {}): Promise<void> {
     if (!this.#ready) this.#build();
-    if (opts.mood) this.feel(opts.mood);
+    const talk = (opts.speak ?? this.hasAttribute('speak')) && speechAllowed();
+    if (opts.mood) this.#feel(opts.mood, !talk); // no mood chirp over the first spoken word
     this.#settle?.(); // a line that was still going counts as finished
     stopSpeaking(this);
     clearInterval(this.#typing);
@@ -183,7 +193,6 @@ export class MascotElement extends Base {
     void this.#bubble.offsetWidth; // restart the pop
     this.#bubble.style.animation = '';
 
-    const talk = (opts.speak ?? this.hasAttribute('speak')) && speechAllowed();
     const chars = Array.from(text);
     // Spoken lines type at about the pace of speech; word events from the voice can move the text ahead.
     const speed = opts.speed ?? (this.#reduced() ? 0 : talk ? 55 : 28);
@@ -193,14 +202,19 @@ export class MascotElement extends Base {
 
     let typed!: () => void;
     const typing = new Promise<void>((r) => (typed = r));
+    const heard = talk ? speakable(opts.spoken ?? text) : '';
     const spoken = talk
-      ? speak(text, {
+      ? speak(heard, {
           voice: this.getAttribute('speak') || undefined,
           lang: this.#lang(),
-          pitch: Number(this.getAttribute('pitch') ?? 1),
+          // pitch is made for the chirps; a voice follows it only a little, so it never sounds squeaky
+          pitch: 1 + (Number(this.getAttribute('pitch') ?? 1) - 1) * 0.3,
           volume: Number(this.getAttribute('volume') ?? 1),
           onWord: (index) => {
-            const upto = Array.from(text.slice(0, index)).length;
+            // where the voice is, in bubble characters (the spoken text can differ from the bubble)
+            const upto = heard === text
+              ? Array.from(text.slice(0, index)).length
+              : Math.round((index / heard.length) * chars.length);
             if (upto > shown) {
               shown = upto;
               this.#text.textContent = chars.slice(0, shown).join('');
