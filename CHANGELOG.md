@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- The light sheen on the body no longer shows as a grey crescent outside the outline on dark backgrounds. Drawings are otherwise unchanged.
+
 ## 0.1.2
 
 - `mood="wave"` now waves only the arm. Before, the whole mascot swung with it, and in images (the image API, an `<img>` of the SVG) the feet went past the edge.
