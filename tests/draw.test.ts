@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACCESSORIES, drawMascot, FACES, MOODS, lookFromSeed, normalizeLook, safeColor, SHAPES } from '../src/draw';
+import { MOTION_CSS } from '../src/motion';
 
 describe('drawMascot', () => {
   it('draws every shape, face, mood and accessory as one valid svg', () => {
@@ -58,6 +59,11 @@ describe('drawMascot options', () => {
     expect(drawMascot({})).not.toContain('<style>');
     expect(drawMascot({}, { size: 128 })).toContain('width="128"');
     expect(drawMascot({}, { size: 99999 })).toContain('width="2048"');
+  });
+
+  it('moves parts of the mascot, never the whole drawing', () => {
+    // The outer <svg> carries class="m-<mood>", so a rule for .m-<mood> itself would swing everything.
+    for (const mood of MOODS) expect(MOTION_CSS).not.toMatch(new RegExp(`\\.m-${mood}(?=[,{])`));
   });
 });
 

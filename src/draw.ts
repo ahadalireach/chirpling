@@ -228,7 +228,7 @@ function arms(l: Required<MascotLook>, def: ShapeDef): string {
   let r1 = down(right, 1);
   let cls = '';
   if (l.mood === 'celebrate') { l1 = up(left, -1); r1 = up(right, 1); }
-  if (l.mood === 'wave') { r1 = up(right, 1); cls = ' class="m-wave"'; }
+  if (l.mood === 'wave') { r1 = up(right, 1); cls = ' class="m-arm-wave"'; }
   if (l.mood === 'thinking') { l1 = `M${left} 72Q${left + 6} 88 ${left + 18} 84`; }
   return `<g class="m-arms"><path d="${l1}" ${shade}/><path d="${l1}" ${stroke}/>` +
     `<g${cls}><path d="${r1}" ${shade}/><path d="${r1}" ${stroke}/></g></g>`;

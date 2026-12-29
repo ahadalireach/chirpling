@@ -1,7 +1,7 @@
 // The drawing's motion. Used inside the element's shadow root and, with drawMascot(look, { animate: true }),
 // inside the SVG itself, so an <img> of the SVG animates too.
 export const MOTION_CSS = `
-.m-move,.m-breath,.m-eyes,.m-wave,.m-float,.m-zz,.m-dots circle,.m-confetti rect,.m-tear,.m-pop,.m-glow,.m-halo{transform-box:fill-box}
+.m-move,.m-breath,.m-eyes,.m-arm-wave,.m-float,.m-zz,.m-dots circle,.m-confetti rect,.m-tear,.m-pop,.m-glow,.m-halo{transform-box:fill-box}
 .m-breath{transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
 .m-eyes{transform-origin:50% 50%;animation:blink 4.6s infinite}
 .m-happy .m-move{animation:hop .7s ease-in-out infinite}
@@ -12,7 +12,7 @@ export const MOTION_CSS = `
 .m-surprised .m-move{transform-origin:50% 100%;animation:startle .5s cubic-bezier(.3,1.6,.5,1) both}
 .m-sleepy .m-breath{animation-duration:4.8s}
 .m-sleepy .m-eyes,.m-happy .m-eyes,.m-celebrate .m-eyes,.m-love .m-eyes{animation:none}
-.m-wave{transform-origin:0% 100%;animation:wave .45s ease-in-out infinite alternate}
+.m-arm-wave{transform-origin:0% 100%;animation:wave .45s ease-in-out infinite alternate}
 .m-float{animation:float 2.2s ease-in-out infinite}
 .m-zz{animation:float 2.6s ease-in-out infinite}
 .m-dots circle{animation:dot 1.2s infinite}
