@@ -1,0 +1,202 @@
+// The <chirp-ling> custom element: the drawing, its motion, a speech bubble and a voice.
+
+import { drawMascot, normalizeLook, type MascotLook, type Mood } from './draw.js';
+import { playCue, speakChar, VOICES, type Voice } from './voice.js';
+import { TAG } from './name.js';
+import { MOTION_CSS } from './motion.js';
+
+const STYLE = `
+:host{display:inline-flex;align-items:center;gap:.6em;font:inherit;color:inherit;vertical-align:middle;--m-size:96px;
+  --m-bubble-bg:#fff;--m-bubble-ink:#1d1b2c;--m-bubble-line:#1d1b2c1f;--m-bubble-radius:14px}
+:host([bubble="left"]){flex-direction:row-reverse}
+:host([bubble="top"]){flex-direction:column-reverse}
+:host([bubble="bottom"]){flex-direction:column}
+.fig{width:var(--m-size);height:var(--m-size);flex:none;display:block}
+svg{width:100%;height:100%;overflow:visible;display:block}
+.bubble{position:relative;max-width:min(32ch,70vw);padding:.6em .85em;border-radius:var(--m-bubble-radius);
+  background:var(--m-bubble-bg);color:var(--m-bubble-ink);border:1px solid var(--m-bubble-line);
+  box-shadow:0 1px 0 #0000000a,0 6px 18px -10px #1d1b2c40;line-height:1.4;font-size:.95em;
+  transform-origin:left center;animation:pop .22s cubic-bezier(.3,1.5,.6,1) both}
+.bubble[hidden]{display:none}
+.bubble::before{content:"";position:absolute;left:-6px;top:calc(50% - 6px);width:12px;height:12px;
+  background:inherit;border-left:1px solid var(--m-bubble-line);border-bottom:1px solid var(--m-bubble-line);
+  transform:rotate(45deg);border-radius:0 0 0 3px}
+:host([bubble="left"]) .bubble::before{left:auto;right:-6px;transform:rotate(225deg)}
+:host([bubble="top"]) .bubble::before{left:calc(50% - 6px);top:auto;bottom:-6px;transform:rotate(-45deg)}
+:host([bubble="bottom"]) .bubble::before{left:calc(50% - 6px);top:-6px;transform:rotate(135deg)}
+.caret{display:inline-block;width:.5ch}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+${MOTION_CSS}
+:host([still]) *{animation:none!important}
+`;
+
+const LOOK_ATTRS = ['shape', 'color', 'accent', 'ink', 'face', 'accessory', 'mood', 'label', 'no-arms', 'no-feet'] as const;
+
+export interface SayOptions {
+  mood?: Mood;
+  /** Hide the bubble after this many ms (0 = keep it). */
+  hideAfter?: number;
+  /** ms per character; 0 shows the text at once. */
+  speed?: number;
+}
+
+const Base: typeof HTMLElement =
+  typeof HTMLElement === 'undefined' ? (class {} as unknown as typeof HTMLElement) : HTMLElement;
+
+export class MascotElement extends Base {
+  static get observedAttributes(): string[] {
+    return [...LOOK_ATTRS, 'say', 'size'];
+  }
+
+  #fig!: HTMLElement;
+  #bubble!: HTMLElement;
+  #text!: HTMLElement;
+  #typing = 0;
+  #hideTimer = 0;
+  #ready = false;
+
+  connectedCallback(): void {
+    if (!this.#ready) this.#build();
+    this.#render();
+    const said = this.getAttribute('say');
+    if (said) void this.say(said, { speed: this.#reduced() ? 0 : undefined });
+  }
+
+  disconnectedCallback(): void {
+    clearInterval(this.#typing);
+    clearTimeout(this.#hideTimer);
+  }
+
+  attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+    if (!this.#ready || old === value) return;
+    if (name === 'say') {
+      if (value) void this.say(value);
+      else this.hush();
+      return;
+    }
+    if (name === 'size') this.#applySize();
+    else this.#render();
+  }
+
+  /** The current look, read from the attributes. */
+  get look(): Required<MascotLook> {
+    const a = (n: string) => this.getAttribute(n) ?? undefined;
+    return normalizeLook({
+      shape: a('shape') as MascotLook['shape'],
+      color: a('color'),
+      accent: a('accent'),
+      ink: a('ink'),
+      face: a('face') as MascotLook['face'],
+      accessory: a('accessory') as MascotLook['accessory'],
+      mood: a('mood') as MascotLook['mood'],
+      label: a('label'),
+      arms: !this.hasAttribute('no-arms'),
+      feet: !this.hasAttribute('no-feet'),
+    });
+  }
+
+  get mood(): Mood {
+    return this.look.mood;
+  }
+
+  set mood(value: Mood) {
+    this.setAttribute('mood', value);
+  }
+
+  get voice(): Voice {
+    const v = this.getAttribute('voice') as Voice | null;
+    return v && (VOICES as readonly string[]).includes(v) ? v : 'off';
+  }
+
+  /** Changes the mood and plays its sound (if a voice is set). */
+  feel(mood: Mood): void {
+    this.mood = mood;
+    playCue(mood, this.#voiceOpts());
+    this.dispatchEvent(new CustomEvent('mascot-mood', { detail: { mood }, bubbles: true }));
+  }
+
+  /** Shows text in the bubble, typing it out with the voice. Resolves when the text is fully shown. */
+  say(text: string, opts: SayOptions = {}): Promise<void> {
+    if (!this.#ready) this.#build();
+    if (opts.mood) this.feel(opts.mood);
+    clearInterval(this.#typing);
+    clearTimeout(this.#hideTimer);
+    this.#bubble.hidden = false;
+    this.#bubble.style.animation = 'none';
+    void this.#bubble.offsetWidth; // restart the pop
+    this.#bubble.style.animation = '';
+    const speed = opts.speed ?? (this.#reduced() ? 0 : 28);
+    const chars = Array.from(text);
+    const done = () => {
+      this.#text.textContent = text;
+      this.dispatchEvent(new CustomEvent('mascot-said', { detail: { text }, bubbles: true }));
+      if (opts.hideAfter) this.#hideTimer = window.setTimeout(() => this.hush(), opts.hideAfter);
+    };
+    if (!speed) {
+      done();
+      return Promise.resolve();
+    }
+    this.#text.textContent = '';
+    let i = 0;
+    const voice = this.#voiceOpts();
+    return new Promise((resolve) => {
+      this.#typing = window.setInterval(() => {
+        const ch = chars[i++];
+        if (ch === undefined) {
+          clearInterval(this.#typing);
+          done();
+          resolve();
+          return;
+        }
+        this.#text.textContent += ch;
+        if (i % 2 === 1) speakChar(ch, voice);
+      }, speed);
+    });
+  }
+
+  /** Hides the bubble. */
+  hush(): void {
+    clearInterval(this.#typing);
+    if (this.#bubble) this.#bubble.hidden = true;
+  }
+
+  #voiceOpts() {
+    return {
+      voice: this.voice,
+      pitch: Number(this.getAttribute('pitch') ?? 1),
+      volume: Number(this.getAttribute('volume') ?? 0.6),
+    };
+  }
+
+  #reduced(): boolean {
+    return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  #build(): void {
+    const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
+    root.innerHTML =
+      `<style>${STYLE}</style><span class="fig" part="figure"></span>` +
+      `<span class="bubble" part="bubble" hidden aria-live="polite"><span class="text"></span></span>`;
+    this.#fig = root.querySelector('.fig')!;
+    this.#bubble = root.querySelector('.bubble')!;
+    this.#text = root.querySelector('.text')!;
+    this.#ready = true;
+    this.#applySize();
+  }
+
+  #applySize(): void {
+    const size = this.getAttribute('size');
+    if (size) this.style.setProperty('--m-size', /^\d+(\.\d+)?$/.test(size) ? `${size}px` : size);
+  }
+
+  #render(): void {
+    this.#fig.innerHTML = drawMascot(this.look);
+  }
+}
+
+/** Registers the element (once). Safe to call many times and on the server. */
+export function defineMascot(tag: string = TAG): void {
+  if (typeof customElements === 'undefined' || customElements.get(tag)) return;
+  customElements.define(tag, class extends MascotElement {});
+}

@@ -1,0 +1,44 @@
+{
+  "name": "chirpling",
+  "version": "0.1.0",
+  "description": "Little mascots that talk: an animated character with moods, a speech bubble and tiny voices made in the browser. One web component, zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ahad Ali",
+  "homepage": "https://chirpling.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/ahadalireach/chirpling.git" },
+  "bugs": "https://github.com/ahadalireach/chirpling/issues",
+  "keywords": ["mascot", "web-component", "animated", "svg", "emote", "avatar", "onboarding", "empty-state", "speech-bubble", "sound", "react", "custom-element"],
+  "sideEffects": ["./dist/auto.js", "./dist/auto.cjs"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" },
+    "./auto": { "types": "./dist/auto.d.ts", "import": "./dist/auto.js", "require": "./dist/auto.cjs" },
+    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js", "require": "./dist/react.cjs" }
+  },
+  "unpkg": "./dist/chirpling.global.js",
+  "jsdelivr": "./dist/chirpling.global.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "site:dev": "vite site",
+    "site:build": "npm run build && vite build site",
+    "vercel-build": "npm run site:build"
+  },
+  "peerDependencies": { "react": ">=18" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@vercel/node": "^5.0.0",
+    "happy-dom": "^20.0.0",
+    "react": "^19.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.0.0"
+  }
+}

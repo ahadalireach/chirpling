@@ -1,0 +1,155 @@
+<p align="center">
+  <img src="https://chirpling.vercel.app/api/svg?shape=pebble&mood=wave&accessory=sprout&size=140" width="140" alt="Chirpling waving" />
+</p>
+
+<h1 align="center">chirpling</h1>
+
+<p align="center">
+  Little mascots that talk. An animated character with twelve moods, a speech bubble that types, and tiny voices made in the browser.<br />
+  One web component. Zero dependencies. About 7 kB gzipped.
+</p>
+
+<p align="center">
+  <a href="https://chirpling.vercel.app">Website and builder</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#use-it">Use it</a> ·
+  <a href="#image-api">Image API</a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/chirpling"><img src="https://img.shields.io/npm/v/chirpling?color=ff8a4c" alt="npm version" /></a>
+  <a href="https://bundlephobia.com/package/chirpling"><img src="https://img.shields.io/bundlephobia/minzip/chirpling?color=ff8a4c" alt="size" /></a>
+  <img src="https://img.shields.io/badge/dependencies-0-ff8a4c" alt="zero dependencies" />
+  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/chirpling?color=ff8a4c" alt="MIT license" /></a>
+</p>
+
+---
+
+Empty states, onboarding, toasts, 404 pages and form errors usually get a line of grey text. Chirpling puts a small character there instead: it can look happy, confused or sleepy, say a line in a speech bubble, and (if you want) chirp while it types.
+
+- **Six bodies, three faces, six extras, any colours.** Pick on the [builder](https://chirpling.vercel.app#build) and copy the code.
+- **Twelve moods** with their own motion: idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave.
+- **A speech bubble** that types text and is read out by screen readers.
+- **Five voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
+- **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
+- **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
+- Respects `prefers-reduced-motion`. Text is set with `textContent`, never parsed as HTML.
+
+## Install
+
+```bash
+npm i chirpling
+```
+
+Or with no build step:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/chirpling"></script>
+```
+
+## Use it
+
+### HTML
+
+```js
+import 'chirpling/auto'; // registers <chirp-ling>
+```
+
+```html
+<chirp-ling shape="bean" mood="happy" color="#ffc145" say="Welcome back!"></chirp-ling>
+```
+
+### React
+
+```jsx
+import { Chirpling } from 'chirpling/react';
+
+export function EmptyInbox() {
+  return <Chirpling shape="ghost" mood="sleepy" say="Nothing new. Time for a walk?" />;
+}
+```
+
+The ref gives you the element, so `ref.current.say('Saved!')` works.
+
+### Make it react
+
+```js
+const pip = document.querySelector('chirp-ling');
+
+pip.feel('celebrate');                       // change mood, with a little bounce
+await pip.say('Saved!', { mood: 'happy', hideAfter: 3000 });
+pip.hush();                                  // hide the bubble
+```
+
+`say()` returns a promise that resolves when the text has finished typing.
+
+## Attributes
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `shape` | pebble, bean, square, drop, ghost, cloud | `pebble` |
+| `face` | dot, button, oval | `button` |
+| `mood` | idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave | `idle` |
+| `accessory` | none, sprout, antenna, ears, horns, bow | `none` |
+| `color` | any CSS colour (body) | `#ff8a4c` |
+| `accent` | any CSS colour (cheeks, feet, extras) | `#ff5f7e` |
+| `ink` | any CSS colour (eyes, mouth) | `#1f1b16` |
+| `say` | text for the bubble | |
+| `voice` | off, chirp, babble, bubble, robot, deep | `off` |
+| `pitch` | 0.5 to 2 | `1` |
+| `volume` | 0 to 1 | `0.6` |
+| `size` | number (px) or any CSS length | `96` |
+| `bubble` | right, left, top, bottom | `right` |
+| `label` | name for screen readers; empty hides the figure from them | `Mascot` |
+| `no-arms`, `no-feet`, `still` | flags | off |
+
+### Events
+
+- `mascot-said`: the bubble finished typing. `event.detail.text`
+- `mascot-mood`: `feel()` changed the mood. `event.detail.mood`
+
+### Styling
+
+CSS variables: `--m-size`, `--m-bubble-bg`, `--m-bubble-ink`, `--m-bubble-line`, `--m-bubble-radius`.
+For anything else use `::part(figure)` and `::part(bubble)`.
+
+```css
+chirp-ling { --m-bubble-bg: #1f1b16; --m-bubble-ink: #fff; }
+```
+
+### Sound
+
+Browsers only play sound after the person has clicked or pressed a key on the page. Chirpling waits for that, so setting `voice` never plays audio on page load. Call `unlockVoice()` from your own click handler if you want to be sure.
+
+## Image API
+
+Same drawing, as an SVG image. Animated by default.
+
+```md
+![Mascot](https://chirpling.vercel.app/api/svg?shape=bean&mood=love&color=ffc145&accent=ff7b54&accessory=sprout)
+```
+
+Parameters: `shape`, `face`, `mood`, `accessory`, `color`, `accent`, `ink` (hex without `#`), `arms=0`, `feet=0`, `animate=0`, `size` (px, default 160), `label`.
+
+## Just the drawing
+
+```js
+import { drawMascot } from 'chirpling';
+
+const svg = drawMascot({ shape: 'cloud', mood: 'thinking' }, { size: 128, animate: true });
+```
+
+Same input, same output, so it works on the server too.
+
+## Develop
+
+```bash
+npm install
+npm test          # vitest
+npm run build     # package into dist/
+npm run site:dev  # the website, with the builder
+```
+
+## License
+
+MIT © Ahad Ali
