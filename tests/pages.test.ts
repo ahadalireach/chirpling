@@ -1,0 +1,108 @@
+// @vitest-environment node
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { here, renderPages, sitemap, TEMPLATES } from '../site/build-pages';
+import { LANGS, PAGE, UI } from '../site/i18n';
+
+const pages = renderPages();
+const attr = (tag: string | undefined, name: string) => tag?.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+const tags = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => m[0]);
+
+describe('site pages', () => {
+  it('renders every template in every language', () => {
+    expect(pages).toHaveLength(TEMPLATES.length * LANGS.length);
+    expect(new Set(pages.map((p) => p.file)).size).toBe(pages.length);
+  });
+
+  it('fills every placeholder', () => {
+    for (const p of pages) expect(p.html, p.file).not.toContain('{{');
+  });
+
+  it('has the language, a canonical link and an alternate for every language', () => {
+    for (const p of pages) {
+      const lang = p.html.match(/<html lang="([^"]+)"/)?.[1];
+      expect(LANGS.map((l) => l.code), p.file).toContain(lang);
+      const canonical = tags(p.html, /<link rel="canonical"[^>]*>/g);
+      expect(canonical, p.file).toHaveLength(1);
+      expect(attr(canonical[0], 'href')).toMatch(/^https:\/\/chirpling\.vercel\.app\//);
+      const alternates = tags(p.html, /<link rel="alternate" hreflang[^>]*>/g).map((l) => attr(l, 'hreflang'));
+      expect(alternates.sort(), p.file).toEqual([...LANGS.map((l) => l.code), 'x-default'].sort());
+      expect(p.html.match(/<title>([^<]+)<\/title>/)?.[1].trim(), p.file).toBeTruthy();
+      expect(attr(tags(p.html, /<meta name="description"[^>]*>/g)[0], 'content'), p.file).toBeTruthy();
+    }
+  });
+
+  it('has structured data that parses', () => {
+    for (const p of pages) {
+      const blocks = [...p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      expect(blocks.length, p.file).toBeGreaterThan(0);
+      for (const [, json] of blocks) expect(() => JSON.parse(json), p.file).not.toThrow();
+    }
+  });
+
+  it('has no duplicate ids', () => {
+    for (const p of pages) {
+      const ids = [...p.html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+      expect(dupes, p.file).toEqual([]);
+    }
+  });
+
+  it('opens every outside link in a new tab', () => {
+    for (const p of pages) {
+      for (const [tag] of p.html.matchAll(/<a\s[^>]*href="https?:[^"]*"[^>]*>/g)) {
+        expect(tag, p.file).toContain('target="_blank"');
+        expect(tag, p.file).toContain('rel="noopener"');
+      }
+    }
+  });
+
+  it('only links to pages, files and sections that exist', () => {
+    const files = new Set(pages.map((p) => `/${p.file.replace(/index\.html$/, '')}`));
+    for (const p of pages) {
+      const ids = new Set([...p.html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+      for (const [, href] of p.html.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
+        if (/^(https?:|mailto:)/.test(href)) continue;
+        const [path, hash] = href.split('#');
+        if (path === '') {
+          expect(ids.has(hash), `${p.file} -> ${href}`).toBe(true);
+          continue;
+        }
+        const known = files.has(path) || existsSync(resolve(here, 'public', `.${path}`));
+        expect(known, `${p.file} -> ${href}`).toBe(true);
+        if (hash) {
+          const target = pages.find((q) => `/${q.file.replace(/index\.html$/, '')}` === path)!;
+          expect(target.html, `${p.file} -> ${href}`).toContain(`id="${hash}"`);
+        }
+      }
+    }
+  });
+
+  it('lists every page in the sitemap', () => {
+    const xml = sitemap('2026-01-01');
+    for (const p of pages) expect(xml).toContain(`https://chirpling.vercel.app/${p.file.replace(/index\.html$/, '')}<`);
+  });
+});
+
+describe('translations', () => {
+  it('has every page string in every language', () => {
+    const keys = Object.keys(PAGE.en);
+    for (const [code, dict] of Object.entries(PAGE)) {
+      const missing = keys.filter((k) => !(k in dict));
+      expect(missing, code).toEqual([]);
+    }
+  });
+
+  it('keeps the same tags in a translation as in English', () => {
+    const tags = (s: string) => (s.match(/<\/?[a-z]+/g) ?? []).sort().join(' ');
+    for (const [code, dict] of Object.entries(PAGE)) {
+      for (const [k, v] of Object.entries(PAGE.en)) expect(tags(dict[k]), `${code} ${k}`).toBe(tags(v));
+    }
+  });
+
+  it('has the interface strings in every language', () => {
+    const keys = Object.keys(UI.en).sort();
+    for (const [code, ui] of Object.entries(UI)) expect(Object.keys(ui).sort(), code).toEqual(keys);
+  });
+});
