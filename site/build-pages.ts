@@ -37,6 +37,9 @@ export const ICONS: Record<string, string> = {
   chat: svg('M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v10h2v2l2.3-2H20V6H4Z'),
   grok: svg('M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.6 2 1.4 1.4L7.4 18 6 16.6 16.6 6Z'),
   sun: svg('M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0-6 1 3h-2l1-3Zm0 22-1-3h2l-1 3ZM1 12l3-1v2l-3-1Zm22 0-3 1v-2l3 1ZM4.2 4.2l2.8 1.4L5.6 7 4.2 4.2Zm15.6 15.6L17 18.4l1.4-1.4 1.4 2.8Zm0-15.6L18.4 7 17 5.6l2.8-1.4ZM4.2 19.8 5.6 17 7 18.4l-2.8 1.4Z', ' class="sun"'),
+  check: svg('M9.5 16.6 4.9 12l-1.4 1.4 6 6L21 7.9l-1.4-1.4L9.5 16.6Z'),
+  soundoff: '<svg viewBox="0 0 24 24" aria-hidden="true" class="snd-off"><path d="M3 9h4l5-4v14l-5-4H3V9Z"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  soundon: '<svg viewBox="0 0 24 24" aria-hidden="true" class="snd-on"><path d="M3 9h4l5-4v14l-5-4H3V9Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   menu: svg('M3 6.5h18v2H3v-2Zm0 4.5h18v2H3v-2Zm0 4.5h18v2H3v-2Z'),
   moon: svg('M14.5 2.5A9.5 9.5 0 1 0 21.5 15a7.5 7.5 0 0 1-7-12.5Z', ' class="moon"'),
 };

@@ -18,6 +18,24 @@ const T = ui(document.documentElement.lang);
 
 const hero = $<MascotElement>('#hero');
 const lineMoods: Mood[] = ['wave', 'happy', 'thinking', 'love', 'celebrate', 'sleepy'];
+// What the little window around the hero shows for each line: the places a mascot lives.
+const scenes = ['hello', 'empty', 'toast', 'colors', 'code', 'nap'];
+const stage = $('#stage');
+let heroPalette = 0;
+
+function setScene(i: number): void {
+  const scene = scenes[i] ?? 'hello';
+  stage.dataset.scene = scene;
+  if (scene === 'colors') {
+    heroPalette = (heroPalette % (PALETTES.length - 1)) + 1; // a new colour set each time round
+    const [color, accent, ink] = PALETTES[heroPalette];
+    hero.setAttribute('color', color);
+    hero.setAttribute('accent', accent);
+    hero.setAttribute('ink', ink);
+  } else if (scene === 'hello') {
+    for (const a of ['color', 'accent', 'ink']) hero.removeAttribute(a);
+  }
+}
 const lines: Array<[Mood, string]> = lineMoods.map((m, i) => [m, T.lines[i]]);
 let line = 0;
 let heroTimer = 0;
@@ -34,7 +52,9 @@ function startHero(): void {
   stopHero();
   const run = heroRun;
   const step = async () => {
-    const [mood, text] = lines[line++ % lines.length];
+    const index = line++ % lines.length;
+    const [mood, text] = lines[index];
+    setScene(index);
     const spoken = T.spokenName ? text.replace('Chirpling', T.spokenName) : undefined;
     await hero.say(text, { mood, spoken });
     if (reduced || run !== heroRun) return;
@@ -53,7 +73,7 @@ soundBtn.addEventListener('click', () => {
   const on = soundBtn.getAttribute('aria-pressed') !== 'true';
   if (on) unlockVoice();
   soundBtn.setAttribute('aria-pressed', String(on));
-  soundBtn.textContent = on ? T.soundOn : T.soundOff;
+  soundBtn.querySelector('span')!.textContent = on ? T.soundOn : T.soundOff;
   hero.toggleAttribute('speak', on); // with sound on, the hero reads its lines in the page language
   if (on) {
     hero.setAttribute('voice', 'chirp');
@@ -96,7 +116,7 @@ MOODS.forEach((mood, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'strip-item';
-  b.innerHTML = `<chirp-ling shape="${shape}" mood="${mood}" color="${color}" accent="${accent}" size="64" label=""></chirp-ling>${mood}`;
+  b.innerHTML = `<chirp-ling shape="${shape}" mood="${mood}" color="${color}" accent="${accent}" size="76" label=""></chirp-ling>${mood}`;
   b.addEventListener('click', () => {
     unlockVoice();
     setState({ mood });
@@ -226,7 +246,7 @@ function renderSnippet(): void {
   $('#snippet').textContent = snippetNow();
 }
 
-async function copy(text: string, btn: HTMLElement): Promise<void> {
+async function copy(text: string, btn: HTMLElement, cheer = true): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
     const old = btn.innerHTML;
@@ -235,12 +255,26 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     if (hint) hint.textContent = T.copied;
     else btn.textContent = T.copied;
     setTimeout(() => { btn.innerHTML = old; btn.classList.remove('done'); }, 1400);
+    if (!cheer) return;
     stopHero();
     void hero.say(T.copiedLine, { mood: 'celebrate' });
     startHeroLater();
   } catch {
     /* clipboard blocked: the text is still visible to select */
   }
+}
+// A copy button on every code sample in the docs.
+const copyLabel = $('.copy-install .copy-hint').textContent ?? '';
+for (const pre of $$<HTMLElement>('.doc-body pre, .image-row pre')) {
+  const box = document.createElement('div');
+  box.className = 'codebox';
+  pre.replaceWith(box);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'code-copy';
+  btn.innerHTML = `<span class="copy-hint">${copyLabel}</span>`;
+  btn.addEventListener('click', () => void copy(pre.textContent ?? '', btn, false));
+  box.append(pre, btn);
 }
 $('#copySnippet').addEventListener('click', (e) => void copy(snippetNow(), e.currentTarget as HTMLElement));
 $('.copy-install').addEventListener('click', (e) => void copy('npm i chirpling', e.currentTarget as HTMLElement));
