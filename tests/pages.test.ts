@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { here, renderPages, sitemap, TEMPLATES } from '../site/build-pages';
+import { here, NOT_FOUND_HTML_KEYS, NOT_FOUND_KEYS, renderNotFound, renderPages, sitemap, TEMPLATES } from '../site/build-pages';
 import { LANGS, PAGE, UI } from '../site/i18n';
 
 const pages = renderPages();
@@ -104,5 +104,26 @@ describe('translations', () => {
   it('has the interface strings in every language', () => {
     const keys = Object.keys(UI.en).sort();
     for (const [code, ui] of Object.entries(UI)) expect(Object.keys(ui).sort(), code).toEqual(keys);
+  });
+});
+
+describe('not-found page', () => {
+  const page = renderNotFound();
+
+  it('is one file for the whole site, kept out of search', () => {
+    expect(page.file).toBe('404.html');
+    expect(page.html).not.toContain('{{');
+    expect(page.html).toContain('<meta name="robots" content="noindex" />');
+    expect(page.html).not.toContain('rel="canonical"');
+  });
+
+  it('carries its text for every language', () => {
+    const json = page.html.match(/<script type="application\/json" id="nf-text">([\s\S]*?)<\/script>/)?.[1];
+    const text = JSON.parse(json!);
+    expect(Object.keys(text).sort()).toEqual(LANGS.map((l) => l.path.replace(/\//g, '')).sort());
+    for (const entry of Object.values(text) as Array<Record<string, string>>) {
+      for (const k of [...NOT_FOUND_KEYS, ...NOT_FOUND_HTML_KEYS]) expect(entry[k], `${entry.code} ${k}`).toBeTruthy();
+      expect(entry['foot.made']).toContain('target="_blank"');
+    }
   });
 });

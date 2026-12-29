@@ -110,53 +110,87 @@ export interface Page {
   html: string;
 }
 
-export function renderPages(): Page[] {
-  const partials: Record<string, string> = {
+/** Links that leave the site open in a new tab. */
+const newTab = (html: string) =>
+  html.replace(/<a href="(https?:\/\/[^"]+)"(?![^>]*\btarget=)/g, '<a href="$1" target="_blank" rel="noopener"');
+
+function partials(): Record<string, string> {
+  return {
     head: read('partials/head.html'),
     header: read('partials/header.html'),
     footer: read('partials/footer.html'),
   };
+}
+
+/** Fills one template for one language. `seoHtml` goes where the head partial has {{SEO}}. */
+function fill(source: string, tpl: Template, code: string, path: string, parts: Record<string, string>, seoHtml: string, extra: Record<string, string> = {}): string {
+  const prompt = encodeURIComponent(strip(t(code, 'ask.prompt'))).replace(/'/g, '%27');
+  const ask = ASK.map(([name, url, icon]) => `<a href="${url}${prompt}" target="_blank" rel="noopener">${ICONS[icon]}${name}</a>`).join('\n      ');
+  const langs = LANGS.map((l) =>
+    `<a href="${l.path}${tpl.sub}" hreflang="${l.code}" lang="${l.code}"${l.code === code ? ' aria-current="page"' : ''}>${l.name}</a>`,
+  ).join('\n      ');
+  let html = source.replace(/\{\{> (\w+)\}\}/g, (_, k) => {
+    if (!(k in parts)) throw new Error(`${tpl.src}: unknown partial ${k}`);
+    return parts[k].trimEnd();
+  });
+  for (const [k, v] of Object.entries(extra)) html = html.replace(`{{${k}}}`, v);
+  html = html
+    .replace(/\{\{(a:)?PAGE\.(title|desc)\}\}/g, (_, a, w: 'title' | 'desc') => `{{${a ?? ''}${tpl[w]}}}`)
+    .replace('{{SEO}}', seoHtml)
+    .replace('{{ASK}}', ask)
+    .replace('{{LANGS}}', langs)
+    .replace('{{SOUND_OFF}}', ui(code).soundOff)
+    .replace(/\{\{VERSION\}\}/g, VERSION)
+    .replace(/\{\{ICON:(\w+)\}\}/g, (_, k) => {
+      if (!(k in ICONS)) throw new Error(`${tpl.src}: unknown icon ${k}`);
+      return ICONS[k];
+    })
+    .replace(/\{\{lang\}\}/g, code)
+    .replace(/\{\{home\}\}/g, path)
+    .replace(/\{\{a:([\w.]+)\}\}/g, (_, k) => {
+      if (!(k in PAGE.en)) throw new Error(`${tpl.src}: unknown key ${k}`);
+      return esc(strip(t(code, k)));
+    })
+    .replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
+      if (!(k in PAGE.en)) throw new Error(`${tpl.src}: unknown key ${k}`);
+      return t(code, k);
+    });
+  if (html.includes('{{')) throw new Error(`${tpl.src} (${code}): unfilled placeholder near "${html.slice(html.indexOf('{{'), html.indexOf('{{') + 40)}"`);
+  return newTab(html);
+}
+
+export function renderPages(): Page[] {
+  const parts = partials();
   const pages: Page[] = [];
   for (const tpl of TEMPLATES) {
     const source = read(tpl.src).replace(/<!--[^\n]*-->\n/, '');
     for (const { code, path } of LANGS) {
-      const prompt = encodeURIComponent(strip(t(code, 'ask.prompt'))).replace(/'/g, '%27');
-      const ask = ASK.map(([name, url, icon]) => `<a href="${url}${prompt}" target="_blank" rel="noopener">${ICONS[icon]}${name}</a>`).join('\n      ');
-      const langs = LANGS.map((l) =>
-        `<a href="${l.path}${tpl.sub}" hreflang="${l.code}" lang="${l.code}"${l.code === code ? ' aria-current="page"' : ''}>${l.name}</a>`,
-      ).join('\n      ');
-      let html = source.replace(/\{\{> (\w+)\}\}/g, (_, k) => {
-        if (!(k in partials)) throw new Error(`${tpl.src}: unknown partial ${k}`);
-        return partials[k].trimEnd();
-      });
-      html = html
-        .replace(/\{\{(a:)?PAGE\.(title|desc)\}\}/g, (_, a, w: 'title' | 'desc') => `{{${a ?? ''}${tpl[w]}}}`)
-        .replace('{{SEO}}', seo(code, tpl))
-        .replace('{{ASK}}', ask)
-        .replace('{{LANGS}}', langs)
-        .replace('{{SOUND_OFF}}', ui(code).soundOff)
-        .replace(/\{\{VERSION\}\}/g, VERSION)
-        .replace(/\{\{ICON:(\w+)\}\}/g, (_, k) => {
-          if (!(k in ICONS)) throw new Error(`${tpl.src}: unknown icon ${k}`);
-          return ICONS[k];
-        })
-        .replace(/\{\{lang\}\}/g, code)
-        .replace(/\{\{home\}\}/g, path)
-        .replace(/\{\{a:([\w.]+)\}\}/g, (_, k) => {
-          if (!(k in PAGE.en)) throw new Error(`${tpl.src}: unknown key ${k}`);
-          return esc(strip(t(code, k)));
-        })
-        .replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
-          if (!(k in PAGE.en)) throw new Error(`${tpl.src}: unknown key ${k}`);
-          return t(code, k);
-        });
-      if (html.includes('{{')) throw new Error(`${tpl.src} (${code}): unfilled placeholder near "${html.slice(html.indexOf('{{'), html.indexOf('{{') + 40)}"`);
-      // Links that leave the site open in a new tab.
-      html = html.replace(/<a href="(https?:\/\/[^"]+)"(?![^>]*\btarget=)/g, '<a href="$1" target="_blank" rel="noopener"');
+      const html = fill(source, tpl, code, path, parts, seo(code, tpl));
       pages.push({ file: `${path.slice(1)}${tpl.sub}index.html`, name: `${code}-${tpl.id}`, html });
     }
   }
   return pages;
+}
+
+/** Strings the not-found page swaps in for the language in the URL (/de/..., /ja/...). */
+export const NOT_FOUND_KEYS = ['nf.title', 'nf.h1', 'nf.p', 'nf.say', 'nav.build', 'nav.gallery', 'nav.docs', 'ask.label', 'foot.source', 'foot.issue', 'foot.tm'];
+/** Strings that carry their own markup (a link); they come from i18n.ts, never from the visitor. */
+export const NOT_FOUND_HTML_KEYS = ['foot.made'];
+export const NOT_FOUND: Template = { id: '404', src: 'not-found.html', sub: '', title: 'nf.title', desc: 'nf.desc' };
+
+/** One 404.html for the whole site (the host serves it for any missing path), in English with every language inside. */
+export function renderNotFound(): Page {
+  const text: Record<string, Record<string, string>> = {};
+  for (const l of LANGS) {
+    const entry: Record<string, string> = { code: l.code, path: l.path };
+    for (const k of NOT_FOUND_KEYS) entry[k] = strip(t(l.code, k));
+    for (const k of NOT_FOUND_HTML_KEYS) entry[k] = newTab(t(l.code, k));
+    text[l.path.replace(/\//g, '')] = entry;
+  }
+  const json = JSON.stringify(text).replace(/</g, '\\u003c');
+  const source = read(NOT_FOUND.src).replace(/<!--[^\n]*-->\n/, '');
+  const html = fill(source, NOT_FOUND, 'en', '/', partials(), '<meta name="robots" content="noindex" />', { NF_TEXT: json });
+  return { file: '404.html', name: 'not-found', html };
 }
 
 export function sitemap(date = new Date().toISOString().slice(0, 10)): string {

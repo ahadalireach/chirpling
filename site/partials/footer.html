@@ -1,14 +1,14 @@
   <footer class="foot wrap">
     <div class="foot-row">
-      <span class="foot-label">{{ask.label}}</span>
+      <span class="foot-label" data-nf="ask.label">{{ask.label}}</span>
       {{ASK}}
     </div>
     <nav class="foot-row" aria-label="{{a:lang.label}}">
       {{LANGS}}
     </nav>
     <div class="foot-row foot-end">
-      <p>{{foot.made}}</p>
-      <p><a href="https://github.com/ahadalireach/chirpling">{{foot.source}}</a> <a href="https://github.com/ahadalireach/chirpling/issues">{{foot.issue}}</a></p>
+      <p data-nf-html="foot.made">{{foot.made}}</p>
+      <p><a href="https://github.com/ahadalireach/chirpling" data-nf="foot.source">{{foot.source}}</a> <a href="https://github.com/ahadalireach/chirpling/issues" data-nf="foot.issue">{{foot.issue}}</a></p>
     </div>
-    <p class="foot-tm">{{foot.tm}}</p>
+    <p class="foot-tm" data-nf="foot.tm">{{foot.tm}}</p>
   </footer>

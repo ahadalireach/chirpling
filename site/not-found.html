@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Not-found page. Rendered once by build-pages.ts; notfound.ts switches the text to the language in the URL. -->
+<html lang="{{lang}}">
+{{> head}}
+<body>
+{{> header}}
+
+  <main>
+    <section class="wrap nf" aria-labelledby="nf-title">
+      <chirp-ling id="lost" shape="ghost" mood="confused" color="#a5b4fc" accent="#ffb4c6" size="150" bubble="top" label="" follow></chirp-ling>
+      <h1 id="nf-title" data-nf="nf.h1">{{nf.h1}}</h1>
+      <p class="lede" data-nf="nf.p">{{nf.p}}</p>
+      <div class="actions">
+        <a class="btn primary" data-nf="nav.build" data-nf-href="#build" href="{{home}}#build">{{nav.build}}</a>
+        <a class="btn" data-nf="nav.gallery" data-nf-href="gallery/" href="{{home}}gallery/">{{nav.gallery}}</a>
+      </div>
+    </section>
+  </main>
+
+{{> footer}}
+  <script type="application/json" id="nf-text">{{NF_TEXT}}</script>
+  <script type="module" src="/notfound.ts"></script>
+</body>
+</html>

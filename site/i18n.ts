@@ -35,6 +35,11 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   'nav.gallery': 'Gallery',
+  'nf.title': 'Chirpling: page not found',
+  'nf.desc': 'This page does not exist.',
+  'nf.h1': 'This page wandered off.',
+  'nf.p': 'The link may be old or mistyped. The builder and the gallery are still here.',
+  'nf.say': 'Hmm, nothing here.',
   'gal.meta.title': 'Chirpling gallery: every mascot to copy, download or customise',
   'gal.meta.desc': 'Browse all 2,160 Chirpling mascots by body, extra, mood, eyes and colour. Copy HTML, React or an image link, download SVG or PNG, or open one in the builder. Free and MIT licensed.',
   'gal.h1': 'Gallery',
@@ -158,6 +163,11 @@ const en: Dict = {
 
 const de: Dict = {
   'nav.gallery': 'Galerie',
+  'nf.title': 'Chirpling: Seite nicht gefunden',
+  'nf.desc': 'Diese Seite gibt es nicht.',
+  'nf.h1': 'Diese Seite ist weggelaufen.',
+  'nf.p': 'Der Link ist vielleicht alt oder vertippt. Baukasten und Galerie sind noch da.',
+  'nf.say': 'Hm, hier ist nichts.',
   'gal.meta.title': 'Chirpling-Galerie: jedes Maskottchen zum Kopieren, Laden oder Anpassen',
   'gal.meta.desc': 'Alle 2.160 Chirpling-Maskottchen nach Körper, Extra, Stimmung, Augen und Farbe. HTML, React oder Bild-Link kopieren, SVG oder PNG laden oder im Baukasten öffnen. Kostenlos, MIT-Lizenz.',
   'gal.h1': 'Galerie',
@@ -281,6 +291,11 @@ const de: Dict = {
 
 const fr: Dict = {
   'nav.gallery': 'Galerie',
+  'nf.title': 'Chirpling : page introuvable',
+  'nf.desc': 'Cette page n’existe pas.',
+  'nf.h1': 'Cette page s’est égarée.',
+  'nf.p': 'Le lien est peut-être ancien ou mal saisi. L’atelier et la galerie sont toujours là.',
+  'nf.say': 'Hum, il n’y a rien ici.',
   'gal.meta.title': 'Galerie Chirpling : chaque mascotte à copier, télécharger ou personnaliser',
   'gal.meta.desc': 'Parcourez les 2 160 mascottes Chirpling par corps, extra, humeur, yeux et couleur. Copiez le HTML, le React ou un lien image, téléchargez en SVG ou PNG, ou ouvrez-en une dans l’atelier. Gratuit, licence MIT.',
   'gal.h1': 'Galerie',
@@ -404,6 +419,11 @@ const fr: Dict = {
 
 const es: Dict = {
   'nav.gallery': 'Galería',
+  'nf.title': 'Chirpling: página no encontrada',
+  'nf.desc': 'Esta página no existe.',
+  'nf.h1': 'Esta página se ha perdido.',
+  'nf.p': 'Puede que el enlace sea antiguo o tenga un error. El editor y la galería siguen aquí.',
+  'nf.say': 'Mmm, aquí no hay nada.',
   'gal.meta.title': 'Galería de Chirpling: cada mascota para copiar, descargar o personalizar',
   'gal.meta.desc': 'Explora las 2160 mascotas de Chirpling por cuerpo, extra, ánimo, ojos y color. Copia el HTML, el React o un enlace de imagen, descarga SVG o PNG, o abre una en el editor. Gratis y con licencia MIT.',
   'gal.h1': 'Galería',
@@ -527,6 +547,11 @@ const es: Dict = {
 
 const ptBR: Dict = {
   'nav.gallery': 'Galeria',
+  'nf.title': 'Chirpling: página não encontrada',
+  'nf.desc': 'Esta página não existe.',
+  'nf.h1': 'Esta página se perdeu.',
+  'nf.p': 'O link pode ser antigo ou ter um erro de digitação. O editor e a galeria continuam aqui.',
+  'nf.say': 'Hum, não tem nada aqui.',
   'gal.meta.title': 'Galeria do Chirpling: todos os mascotes para copiar, baixar ou personalizar',
   'gal.meta.desc': 'Veja os 2.160 mascotes do Chirpling por corpo, extra, humor, olhos e cor. Copie o HTML, o React ou um link de imagem, baixe SVG ou PNG, ou abra no editor. Grátis, licença MIT.',
   'gal.h1': 'Galeria',
@@ -650,6 +675,11 @@ const ptBR: Dict = {
 
 const ja: Dict = {
   'nav.gallery': 'ギャラリー',
+  'nf.title': 'Chirpling：ページが見つかりません',
+  'nf.desc': 'このページは存在しません。',
+  'nf.h1': 'このページは迷子になったようです。',
+  'nf.p': 'リンクが古いか、入力ミスかもしれません。ビルダーとギャラリーはこちらです。',
+  'nf.say': 'あれ、ここには何もないよ。',
   'gal.meta.title': 'Chirpling ギャラリー：すべてのマスコットをコピー・ダウンロード・カスタマイズ',
   'gal.meta.desc': 'Chirpling の 2,160 種類のマスコットを、体・飾り・気分・目・色で探せます。HTML、React、画像リンクをコピーしたり、SVG や PNG で保存したり、ビルダーで開いたりできます。無料・MIT ライセンス。',
   'gal.h1': 'ギャラリー',
@@ -773,6 +803,11 @@ const ja: Dict = {
 
 const zh: Dict = {
   'nav.gallery': '图库',
+  'nf.title': 'Chirpling：页面不存在',
+  'nf.desc': '这个页面不存在。',
+  'nf.h1': '这个页面走丢了。',
+  'nf.p': '链接可能已过期或输错了。编辑器和图库都还在。',
+  'nf.say': '嗯，这里什么都没有。',
   'gal.meta.title': 'Chirpling 图库：每个吉祥物都能复制、下载或定制',
   'gal.meta.desc': '按身体、装饰、心情、眼睛和颜色浏览全部 2,160 个 Chirpling 吉祥物。复制 HTML、React 或图片链接，下载 SVG 或 PNG，或在编辑器中打开。免费，MIT 许可证。',
   'gal.h1': '图库',

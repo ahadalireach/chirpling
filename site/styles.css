@@ -295,3 +295,10 @@ main > section.gal-top { border-top: 0; }
   .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .range + .check-line { display: flex; margin-top: 12px; }
+
+/* not-found page */
+.nf { border-top: 0 !important; display: grid; justify-items: center; text-align: center; gap: 8px; padding: 88px 0 96px; min-height: 60vh; align-content: center; }
+.nf chirp-ling { margin-bottom: 16px; --m-bubble-bg: var(--raised); --m-bubble-ink: var(--ink); --m-bubble-line: var(--line); }
+.nf h1 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.03em; }
+.nf .lede { max-width: 46ch; margin-inline: auto; }
+.nf .actions { justify-content: center; }
