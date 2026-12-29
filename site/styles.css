@@ -63,7 +63,7 @@ h3 { font-size: 18px; }
 .hero h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.03em; max-width: 12ch; }
 .lede { font-size: 18px; color: var(--muted); max-width: 46ch; margin: 16px 0 32px; }
 .install { display: flex; align-items: center; max-width: 340px; border: 1px solid var(--line-strong); border-radius: var(--radius); margin-bottom: 16px; }
-.install code { flex: 1; padding: 10px 14px; font-size: 15px; }
+.install code { background: none; border: 0; border-radius: 0; flex: 1; padding: 10px 14px; font-size: 15px; }
 .copy-install { align-self: stretch; border: 0; border-left: 1px solid var(--line); background: none; padding: 0 14px; font: 500 14px var(--sans); color: var(--muted); cursor: pointer; border-radius: 0 var(--radius) var(--radius) 0; }
 .copy-install:hover { color: var(--ink); background: var(--soft); }
 .note { font-size: 14px; color: var(--muted); margin: 16px 0 0; }
@@ -150,8 +150,7 @@ td:first-child { white-space: nowrap; }
 .image-row pre { white-space: pre-wrap; word-break: break-all; }
 
 /* footer */
-.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.foot p { margin: 0; display: flex; gap: 16px; }
+.foot { padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 
 @media (max-width: 900px) {
   .hero, .builder-grid, .fits-grid, .image-row { grid-template-columns: minmax(0, 1fr); }
@@ -166,3 +165,28 @@ td:first-child { white-space: nowrap; }
   .row-label { padding-top: 0; }
   main > section { padding: 48px 0; }
 }
+
+/* questions */
+.faq-list { max-width: 760px; border-top: 1px solid var(--line); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: '+'; color: var(--muted); font-weight: 400; }
+.faq-list details[open] summary::after { content: '–'; }
+.faq-list p { margin: 0 0 16px; color: var(--ink-2); max-width: 64ch; }
+
+/* footer rows */
+.foot { display: grid; gap: 16px; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.foot-row a { color: var(--muted); text-decoration: none; }
+.foot-row a:hover { color: var(--ink); }
+.foot-row a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+.foot-label { color: var(--muted); }
+.foot-end { justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot-end p { margin: 0; }
+.foot-end p:last-child { display: flex; gap: 16px; }
+.foot-end p a { text-decoration: underline; text-decoration-color: var(--line-strong); }
+
+/* Chinese and Japanese: break headlines at phrases, not mid-word */
+:lang(ja) h1, :lang(zh-CN) h1 { max-width: 10em; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
+:lang(ja) .lede, :lang(zh-CN) .lede { word-break: auto-phrase; }

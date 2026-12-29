@@ -1,0 +1,41 @@
+# Chirpling
+
+> Chirpling is a free, open source (MIT) npm package that adds a small animated mascot to a web page as one custom element, `<chirp-ling>`. It has 12 moods, a speech bubble that types text, and optional voices made live with Web Audio. Zero dependencies, about 7 kB gzipped. Made by Ahad Ali.
+
+Use it for empty states, toasts, 404 pages, form hints and first-run tours. It works in plain HTML and in any framework (React, Vue, Svelte, Astro); React also has a wrapper at `chirpling/react`. An image URL returns the same mascot as an animated SVG for READMEs and Notion.
+
+## Install
+
+- npm: `npm i chirpling`, then `import 'chirpling/auto'`
+- CDN: `<script src="https://cdn.jsdelivr.net/npm/chirpling"></script>`
+
+## Use
+
+- HTML: `<chirp-ling shape="bean" mood="happy" color="#ffc145" say="Welcome back!"></chirp-ling>`
+- React: `import { Chirpling } from 'chirpling/react'` then `<Chirpling mood="sleepy" say="Nothing new." />`
+- Code: `el.feel('celebrate')`, `await el.say('Saved!', { mood: 'happy', hideAfter: 3000 })`, `el.hush()`
+- Image: `https://chirpling.vercel.app/api/svg?shape=bean&mood=love&color=ffc145`
+
+## Options
+
+- shape: pebble, bean, square, drop, ghost, cloud
+- face: dot, button, oval
+- mood: idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave
+- accessory: none, sprout, antenna, ears, horns, bow
+- color, accent, ink: any CSS colour
+- voice: off (default), chirp, babble, bubble, robot, deep; pitch 0.5 to 2; volume 0 to 1
+- size, bubble (right, left, top, bottom), label, no-arms, no-feet, still
+- Events: mascot-said, mascot-mood. CSS: --m-size, --m-bubble-bg, --m-bubble-ink, --m-bubble-line, --m-bubble-radius, ::part(figure), ::part(bubble)
+
+## Facts
+
+- Sound never plays on page load: it is off unless `voice` is set, and browsers require a click or key press first.
+- Respects prefers-reduced-motion. Bubble text is set with textContent and announced by screen readers.
+
+## Links
+
+- Website and builder: https://chirpling.vercel.app
+- Source: https://github.com/ahadalireach/chirpling
+- npm: https://www.npmjs.com/package/chirpling
+- Full README: https://raw.githubusercontent.com/ahadalireach/chirpling/main/README.md
+- Languages: English, Deutsch (/de/), Français (/fr/), Español (/es/), Português (/pt-br/), 日本語 (/ja/), 简体中文 (/zh/)

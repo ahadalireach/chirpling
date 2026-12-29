@@ -2,6 +2,7 @@ import {
   ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, MOODS, SHAPES, unlockVoice, VOICES,
   type MascotElement, type Mood,
 } from '../src/index.js';
+import { ui } from './i18n';
 
 defineMascot();
 
@@ -10,18 +11,13 @@ const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = doc
   Array.from(root.querySelectorAll(sel)) as T[];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SITE = 'https://chirpling.vercel.app';
+const T = ui(document.documentElement.lang);
 
 // ---------- hero ----------
 
 const hero = $<MascotElement>('#hero');
-const lines: Array<[Mood, string]> = [
-  ['wave', "Hi! I'm a Chirpling."],
-  ['happy', 'I live in your empty states.'],
-  ['thinking', 'Or in a toast, maybe?'],
-  ['love', 'Pick my colours below.'],
-  ['celebrate', 'One tag. No dependencies.'],
-  ['sleepy', 'Or just let me nap.'],
-];
+const lineMoods: Mood[] = ['wave', 'happy', 'thinking', 'love', 'celebrate', 'sleepy'];
+const lines: Array<[Mood, string]> = lineMoods.map((m, i) => [m, T.lines[i]]);
 let line = 0;
 let heroTimer = 0;
 
@@ -46,7 +42,7 @@ soundBtn.addEventListener('click', () => {
   const on = soundBtn.getAttribute('aria-pressed') !== 'true';
   if (on) unlockVoice();
   soundBtn.setAttribute('aria-pressed', String(on));
-  soundBtn.textContent = on ? 'Sound on' : 'Sound off';
+  soundBtn.textContent = on ? T.soundOn : T.soundOff;
   if (on) {
     hero.setAttribute('voice', 'chirp');
     preview.setAttribute('voice', state.voice === 'off' ? 'chirp' : state.voice);
@@ -57,13 +53,8 @@ soundBtn.addEventListener('click', () => {
   }
 });
 
-const reactions: Array<[Mood, string]> = [
-  ['surprised', 'Oh! Hello.'],
-  ['love', 'Aww, thanks.'],
-  ['celebrate', 'Again! Again!'],
-  ['wink', 'You found me.'],
-  ['confused', 'Was that a poke?'],
-];
+const reactionMoods: Mood[] = ['surprised', 'love', 'celebrate', 'wink', 'confused'];
+const reactions: Array<[Mood, string]> = reactionMoods.map((m, i) => [m, T.reactions[i]]);
 let poke = 0;
 hero.addEventListener('click', () => {
   unlockVoice();
@@ -110,7 +101,7 @@ const preview = $<MascotElement>('#preview');
 const defaults: State = {
   shape: DEFAULT_LOOK.shape, face: DEFAULT_LOOK.face, accessory: 'sprout', mood: 'happy', voice: 'off',
   color: DEFAULT_LOOK.color, accent: DEFAULT_LOOK.accent, ink: DEFAULT_LOOK.ink,
-  pitch: 1, arms: true, feet: true, say: "Hi! I'm all yours.",
+  pitch: 1, arms: true, feet: true, say: T.say,
 };
 let state: State = { ...defaults, ...readHash() };
 
@@ -263,8 +254,8 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     await navigator.clipboard.writeText(text);
     const old = btn.innerHTML;
     btn.classList.add('done');
-    if (btn.id === 'copySnippet') btn.textContent = 'Copied';
-    else btn.querySelector('.copy-hint')!.textContent = 'Copied';
+    if (btn.id === 'copySnippet') btn.textContent = T.copied;
+    else btn.querySelector('.copy-hint')!.textContent = T.copied;
     setTimeout(() => { btn.innerHTML = old; btn.classList.remove('done'); }, 1400);
   } catch {
     /* clipboard blocked: the text is still visible to select */
@@ -322,17 +313,17 @@ const ATTRS: Array<[string, string, string]> = [
   ['face', FACES.join(', '), DEFAULT_LOOK.face],
   ['mood', MOODS.join(', '), 'idle'],
   ['accessory', ACCESSORIES.join(', '), 'none'],
-  ['color', 'any CSS colour (body)', DEFAULT_LOOK.color],
-  ['accent', 'any CSS colour (cheeks, feet, extras)', DEFAULT_LOOK.accent],
-  ['ink', 'any CSS colour (eyes, mouth)', DEFAULT_LOOK.ink],
-  ['say', 'text for the bubble', 'none'],
+  ['color', T.attr.color, DEFAULT_LOOK.color],
+  ['accent', T.attr.accent, DEFAULT_LOOK.accent],
+  ['ink', T.attr.ink, DEFAULT_LOOK.ink],
+  ['say', T.attr.say, T.attr.none],
   ['voice', VOICES.join(', '), 'off'],
-  ['pitch', '0.5 to 2', '1'],
-  ['volume', '0 to 1', '0.6'],
-  ['size', 'number (px) or CSS length', '96'],
+  ['pitch', '0.5 – 2', '1'],
+  ['volume', '0 – 1', '0.6'],
+  ['size', T.attr.size, '96'],
   ['bubble', 'right, left, top, bottom', 'right'],
-  ['label', 'name for screen readers; empty hides it', 'Mascot'],
-  ['no-arms, no-feet, still', 'flags', 'off'],
+  ['label', T.attr.label, 'Mascot'],
+  ['no-arms, no-feet, still', T.attr.flags, 'off'],
 ];
 $('#attrTable').innerHTML = ATTRS.map(
   ([a, v, d]) => `<tr><td><code>${a}</code></td><td>${v}</td><td><code>${d}</code></td></tr>`,
