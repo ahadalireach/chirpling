@@ -30,6 +30,7 @@ Empty states, onboarding, toasts, 404 pages and form errors usually get a line o
 - **Six bodies, three faces, six extras, any colours.** Pick on the [builder](https://chirpling.vercel.app#build) and copy the code.
 - **Twelve moods** with their own motion: idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave.
 - **A speech bubble** that types text and is read out by screen readers.
+- **`follow`** makes the face turn toward the pointer.
 - **Five voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
 - **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
 - **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
@@ -102,6 +103,7 @@ pip.hush();                                  // hide the bubble
 | `bubble` | right, left, top, bottom | `right` |
 | `label` | name for screen readers; empty hides the figure from them | `Mascot` |
 | `no-arms`, `no-feet`, `still` | flags | off |
+| `follow` | flag: the face turns toward the pointer | off |
 
 ### Events
 
@@ -152,4 +154,4 @@ npm run site:dev  # the website, with the builder
 
 ## License
 
-MIT © Ahad Ali
+MIT © [Ahad Ali](https://ahadali.netlify.app)

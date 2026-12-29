@@ -29,6 +29,7 @@ svg{width:100%;height:100%;overflow:visible;display:block}
 
 ${MOTION_CSS}
 :host([still]) *{animation:none!important}
+.m-face{transform:translate(var(--m-look-x,0px),var(--m-look-y,0px));transition:transform .35s cubic-bezier(.2,.7,.3,1)}
 `;
 
 const LOOK_ATTRS = ['shape', 'color', 'accent', 'ink', 'face', 'accessory', 'mood', 'label', 'no-arms', 'no-feet'] as const;
@@ -46,7 +47,7 @@ const Base: typeof HTMLElement =
 
 export class MascotElement extends Base {
   static get observedAttributes(): string[] {
-    return [...LOOK_ATTRS, 'say', 'size'];
+    return [...LOOK_ATTRS, 'say', 'size', 'follow'];
   }
 
   #fig!: HTMLElement;
@@ -55,17 +56,28 @@ export class MascotElement extends Base {
   #typing = 0;
   #hideTimer = 0;
   #ready = false;
+  #frame = 0;
+  #onPointer = (e: PointerEvent): void => {
+    if (this.#frame) return;
+    const { clientX: x, clientY: y } = e;
+    this.#frame = requestAnimationFrame(() => {
+      this.#frame = 0;
+      this.#lookAt(x, y);
+    });
+  };
 
   connectedCallback(): void {
     if (!this.#ready) this.#build();
     this.#render();
     const said = this.getAttribute('say');
     if (said) void this.say(said, { speed: this.#reduced() ? 0 : undefined });
+    this.#watchPointer();
   }
 
   disconnectedCallback(): void {
     clearInterval(this.#typing);
     clearTimeout(this.#hideTimer);
+    this.#watchPointer(false);
   }
 
   attributeChangedCallback(name: string, old: string | null, value: string | null): void {
@@ -75,8 +87,33 @@ export class MascotElement extends Base {
       else this.hush();
       return;
     }
-    if (name === 'size') this.#applySize();
+    if (name === 'follow') this.#watchPointer();
+    else if (name === 'size') this.#applySize();
     else this.#render();
+  }
+
+  /** With the follow attribute, the face turns toward the pointer. */
+  #watchPointer(on = this.hasAttribute('follow')): void {
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('pointermove', this.#onPointer);
+    if (on && !this.#reduced()) {
+      window.addEventListener('pointermove', this.#onPointer, { passive: true });
+    } else {
+      cancelAnimationFrame(this.#frame);
+      this.#frame = 0;
+      this.style.removeProperty('--m-look-x');
+      this.style.removeProperty('--m-look-y');
+    }
+  }
+
+  #lookAt(x: number, y: number): void {
+    const box = this.#fig.getBoundingClientRect();
+    const dx = x - (box.left + box.width / 2);
+    const dy = y - (box.top + box.height / 2);
+    const dist = Math.hypot(dx, dy) || 1;
+    const pull = Math.min(1, dist / 400) * 5; // at most 5 drawing units
+    this.style.setProperty('--m-look-x', `${((dx / dist) * pull).toFixed(2)}px`);
+    this.style.setProperty('--m-look-y', `${((dy / dist) * pull * 0.7).toFixed(2)}px`);
   }
 
   /** The current look, read from the attributes. */

@@ -64,3 +64,18 @@ describe('<chirp-ling>', () => {
     expect(el.style.getPropertyValue('--m-size')).toBe('64px');
   });
 });
+
+describe('follow', () => {
+  it('turns the face toward the pointer and stops when the attribute goes', () => {
+    const el = make({ follow: '' });
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 900, clientY: 10 }));
+    return new Promise<void>((done) => {
+      requestAnimationFrame(() => {
+        expect(el.style.getPropertyValue('--m-look-x')).not.toBe('');
+        el.removeAttribute('follow');
+        expect(el.style.getPropertyValue('--m-look-x')).toBe('');
+        done();
+      });
+    });
+  });
+});

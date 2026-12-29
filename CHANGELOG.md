@@ -5,6 +5,7 @@
 First release.
 
 - `<chirp-ling>` web component: 6 shapes, 3 faces, 6 accessories, 12 moods, any colours.
+- `follow` attribute: the face turns toward the pointer (off with reduced motion).
 - Speech bubble with typing, `say()`, `hush()`, `feel()` and the `mascot-said` / `mascot-mood` events.
 - Five Web Audio voices plus mood cues. Off by default.
 - `chirpling/react` wrapper.
