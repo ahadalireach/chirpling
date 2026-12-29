@@ -6,7 +6,7 @@
 
 <p align="center">
   Little mascots that talk. An animated character with twelve moods, a speech bubble that types, tiny chirps, and its words read aloud.<br />
-  One web component. Zero dependencies. About 9 kB gzipped.
+  One web component. Zero dependencies. About 10 kB gzipped.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/chirpling"><img src="https://img.shields.io/npm/v/chirpling?color=ff8a4c" alt="npm version" /></a>
-  <a href="https://bundlephobia.com/package/chirpling"><img src="https://img.shields.io/bundlephobia/minzip/chirpling?color=ff8a4c" alt="size" /></a>
+  <a href="https://bundlejs.com/?q=chirpling"><img src="https://img.shields.io/bundlejs/size/chirpling?color=ff8a4c" alt="gzipped size" /></a>
   <img src="https://img.shields.io/badge/dependencies-0-ff8a4c" alt="zero dependencies" />
   <a href="./LICENSE"><img src="https://img.shields.io/npm/l/chirpling?color=ff8a4c" alt="MIT license" /></a>
 </p>
@@ -147,16 +147,23 @@ chirp-ling { --m-bubble-bg: #1f1b16; --m-bubble-ink: #fff; }
 <chirp-ling speak="de-DE" say="Gespeichert."></chirp-ling>
 ```
 
-With `speak`, `say()` reads the text aloud as well as typing it, and the mouth moves while it talks. The voice is picked from the ones the browser offers: the page language (or the element's `lang`) first, and within it a natural-sounding voice when there is one. `speak="en-GB"` asks for a language; a voice name from `speechVoices()` (or part of one) asks for that voice. `pitch` and `volume` apply too. `say()` resolves when the voice has finished, so you can chain lines into a tour. A new line or `hush()` stops the old one.
+With `speak`, `say()` reads the text aloud as well as typing it, and the mouth moves while it talks. The voice is picked from the ones the browser offers, in the page language (or the element's `lang`). Within that language it prefers the clearer voices (natural or neural ones, and Chrome's own over the older system voices) and the usual region: en-US over en-AU, de-DE over de-AT, unless the visitor's own settings use that region. `speak="en-GB"` asks for a language; a voice name from `speechVoices()` (or part of one) asks for that voice. `volume` applies too, and the voice follows `pitch` only a little so it never sounds squeaky. `say()` resolves when the voice has finished, so you can chain lines into a tour. A new line or `hush()` stops the old one.
+
+Emoji, symbols and markdown marks are left out of what the voice hears, so `Saved ✅` is read as "Saved", not "Saved check mark button". When a voice would say a word wrongly (a product name, an abbreviation), give it a spoken form; the bubble still shows the written text:
+
+```js
+mascot.say('Welcome to Chirpling', { spoken: 'Welcome to Chirp ling' });
+```
 
 Some browsers offer online voices as well as voices on the device. With an online voice, the browser sends the text to its maker's speech service. `speak="local"` keeps to voices on the device, and stays quiet if none fits the language. Where speech isn't supported, the bubble types as usual.
 
 The same works without the element:
 
 ```js
-import { speak, stopSpeaking, speechVoices } from 'chirpling';
+import { speak, stopSpeaking, speechVoices, speakable } from 'chirpling';
 
 await speak('Saved!', { voice: 'en-GB', rate: 1.1 });
+speakable('Done 🎉!!'); // "Done!": the text as the voice will hear it
 ```
 
 ### Sound

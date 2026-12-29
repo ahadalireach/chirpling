@@ -1,6 +1,6 @@
 # Chirpling
 
-> Chirpling is a free, open source (MIT) npm package that adds a small animated mascot to a web page as one custom element, `<chirp-ling>`. It has 12 moods, a speech bubble that types text, optional chirp voices made with Web Audio, and can read its words aloud with the browser's speech voices. Zero dependencies, about 9 kB gzipped. Made by Ahad Ali (https://ahadali.netlify.app).
+> Chirpling is a free, open source (MIT) npm package that adds a small animated mascot to a web page as one custom element, `<chirp-ling>`. It has 12 moods, a speech bubble that types text, optional chirp voices made with Web Audio, and can read its words aloud with the browser's speech voices. Zero dependencies, about 10 kB gzipped. Made by Ahad Ali (https://ahadali.netlify.app).
 
 Use it for empty states, toasts, 404 pages, form hints and first-run tours. It works in plain HTML and in any framework (React, Vue, Svelte, Astro); React also has a wrapper at `chirpling/react`. An image URL returns the same mascot as an animated SVG for READMEs and Notion.
 
