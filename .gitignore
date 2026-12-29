@@ -14,3 +14,6 @@ site/dist
 /site/ja/
 /site/zh/
 /site/public/sitemap.xml
+
+.vercel
+.env*
