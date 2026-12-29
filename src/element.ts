@@ -1,9 +1,10 @@
-// The <chirp-ling> custom element: the drawing, its motion, a speech bubble and a voice.
+// The <chirp-ling> custom element: the drawing, its motion, a speech bubble, a voice and spoken words.
 
 import { drawMascot, lookFromSeed, normalizeLook, type MascotLook, type Mood } from './draw.js';
 import { playCue, speakChar, VOICES, type Voice } from './voice.js';
 import { TAG } from './name.js';
 import { MOTION_CSS } from './motion.js';
+import { speak, speechAllowed, speechVoices, stopSpeaking } from './speech.js';
 
 const STYLE = `
 :host{display:inline-flex;align-items:center;gap:.6em;font:inherit;color:inherit;vertical-align:middle;--m-size:96px;
@@ -30,6 +31,10 @@ svg{width:100%;height:100%;overflow:visible;display:block}
 ${MOTION_CSS}
 :host([still]) *{animation:none!important}
 .m-face{transform:translate(var(--m-look-x,0px),var(--m-look-y,0px));transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.m-mouth{transform-box:fill-box;transform-origin:50% 30%}
+.talking .m-mouth{animation:talk .17s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scale(1,1)}to{transform:scale(.9,1.45)}}
+@media (prefers-reduced-motion:reduce){.talking .m-mouth{animation:none}}
 `;
 
 const LOOK_ATTRS = ['seed', 'shape', 'color', 'accent', 'ink', 'face', 'accessory', 'mood', 'label', 'no-arms', 'no-feet'] as const;
@@ -40,6 +45,8 @@ export interface SayOptions {
   hideAfter?: number;
   /** ms per character; 0 shows the text at once. */
   speed?: number;
+  /** Read the text aloud. Defaults to whether the `speak` attribute is set. */
+  speak?: boolean;
 }
 
 const Base: typeof HTMLElement =
@@ -54,6 +61,7 @@ export class MascotElement extends Base {
   #bubble!: HTMLElement;
   #text!: HTMLElement;
   #typing = 0;
+  #settle: (() => void) | null = null;
   #hideTimer = 0;
   #ready = false;
   #frame = 0;
@@ -69,6 +77,7 @@ export class MascotElement extends Base {
   connectedCallback(): void {
     if (!this.#ready) this.#build();
     this.#render();
+    if (this.hasAttribute('speak')) speechVoices(); // ask the browser to load its voices early
     const said = this.getAttribute('say');
     if (said) void this.say(said, { speed: this.#reduced() ? 0 : undefined });
     this.#watchPointer();
@@ -77,6 +86,8 @@ export class MascotElement extends Base {
   disconnectedCallback(): void {
     clearInterval(this.#typing);
     clearTimeout(this.#hideTimer);
+    stopSpeaking(this);
+    this.#settle?.();
     this.#watchPointer(false);
   }
 
@@ -156,49 +167,109 @@ export class MascotElement extends Base {
     this.dispatchEvent(new CustomEvent('mascot-mood', { detail: { mood }, bubbles: true }));
   }
 
-  /** Shows text in the bubble, typing it out with the voice. Resolves when the text is fully shown. */
+  /**
+   * Shows text in the bubble, typing it out with the voice. With the `speak` attribute it also reads the text aloud.
+   * Resolves when the text is fully shown and spoken, or when another say() or hush() replaces it.
+   */
   say(text: string, opts: SayOptions = {}): Promise<void> {
     if (!this.#ready) this.#build();
     if (opts.mood) this.feel(opts.mood);
+    this.#settle?.(); // a line that was still going counts as finished
+    stopSpeaking(this);
     clearInterval(this.#typing);
     clearTimeout(this.#hideTimer);
     this.#bubble.hidden = false;
     this.#bubble.style.animation = 'none';
     void this.#bubble.offsetWidth; // restart the pop
     this.#bubble.style.animation = '';
-    const speed = opts.speed ?? (this.#reduced() ? 0 : 28);
+
+    const talk = (opts.speak ?? this.hasAttribute('speak')) && speechAllowed();
     const chars = Array.from(text);
-    const done = () => {
-      this.#text.textContent = text;
-      this.dispatchEvent(new CustomEvent('mascot-said', { detail: { text }, bubbles: true }));
-      if (opts.hideAfter) this.#hideTimer = window.setTimeout(() => this.hush(), opts.hideAfter);
-    };
+    // Spoken lines type at about the pace of speech; word events from the voice can move the text ahead.
+    const speed = opts.speed ?? (this.#reduced() ? 0 : talk ? 55 : 28);
+    let shown = speed ? 0 : chars.length;
+    this.#text.textContent = speed ? '' : text;
+    this.#talking(true);
+
+    let typed!: () => void;
+    const typing = new Promise<void>((r) => (typed = r));
+    const spoken = talk
+      ? speak(text, {
+          voice: this.getAttribute('speak') || undefined,
+          lang: this.#lang(),
+          pitch: Number(this.getAttribute('pitch') ?? 1),
+          volume: Number(this.getAttribute('volume') ?? 1),
+          onWord: (index) => {
+            const upto = Array.from(text.slice(0, index)).length;
+            if (upto > shown) {
+              shown = upto;
+              this.#text.textContent = chars.slice(0, shown).join('');
+            }
+          },
+        }, this)
+      : Promise.resolve();
+
     if (!speed) {
-      done();
-      return Promise.resolve();
-    }
-    this.#text.textContent = '';
-    let i = 0;
-    const voice = this.#voiceOpts();
-    return new Promise((resolve) => {
+      typed();
+    } else {
+      const voice = talk ? { voice: 'off' as Voice } : this.#voiceOpts(); // no blips over a real voice
       this.#typing = window.setInterval(() => {
-        const ch = chars[i++];
-        if (ch === undefined) {
+        if (shown >= chars.length) {
           clearInterval(this.#typing);
-          done();
-          resolve();
+          typed();
           return;
         }
+        const ch = chars[shown++];
         this.#text.textContent += ch;
-        if (i % 2 === 1) speakChar(ch, voice);
+        if (shown % 2 === 1) speakChar(ch, voice);
       }, speed);
+    }
+
+    return new Promise((resolve) => {
+      let open = true;
+      const finish = (complete: boolean) => {
+        if (!open) return;
+        open = false;
+        if (this.#settle === settle) this.#settle = null;
+        this.#talking(false);
+        if (complete) {
+          this.#text.textContent = text;
+          this.dispatchEvent(new CustomEvent('mascot-said', { detail: { text }, bubbles: true }));
+          if (opts.hideAfter) this.#hideTimer = window.setTimeout(() => this.hush(), opts.hideAfter);
+        }
+        resolve();
+      };
+      const settle = () => finish(false);
+      this.#settle = settle;
+      // Typing ends first; the text stays fully shown while the voice finishes.
+      void typing.then(() => {
+        if (open) {
+          this.#text.textContent = text;
+          if (!talk) finish(true);
+        }
+      });
+      void Promise.all([typing, spoken]).then(() => finish(true));
     });
   }
 
-  /** Hides the bubble. */
+  /** Hides the bubble and stops any speech it started. */
   hush(): void {
     clearInterval(this.#typing);
+    clearTimeout(this.#hideTimer);
+    stopSpeaking(this);
+    this.#settle?.();
+    this.#talking(false);
     if (this.#bubble) this.#bubble.hidden = true;
+  }
+
+  #talking(on: boolean): void {
+    this.#fig?.classList.toggle('talking', on);
+  }
+
+  /** The language of the element or the page, for picking a voice. */
+  #lang(): string {
+    const el = this.closest('[lang]');
+    return el?.getAttribute('lang') || '';
   }
 
   #voiceOpts() {

@@ -386,7 +386,7 @@ export function drawMascot(input: MascotLook = {}, opts: DrawOptions = {}): stri
     `<g class="m-face">` +
     `<g class="m-eyes">${eyes(l)}</g>` +
     cheeks(l) +
-    mouth(l) +
+    `<g class="m-mouth">${mouth(l)}</g>` +
     (l.accessory === 'glasses' ? glasses(l.ink) : '') +
     `</g>` +
     accessory(l, def, false) +

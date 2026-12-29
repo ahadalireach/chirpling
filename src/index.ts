@@ -3,6 +3,8 @@ export type { MascotLook, Shape, Face, Mood, Accessory, DrawOptions } from './dr
 export { MOTION_CSS } from './motion.js';
 export { speakChar, playCue, unlockVoice, VOICES } from './voice.js';
 export type { Voice, SpeakOptions } from './voice.js';
+export { speak, stopSpeaking, isSpeaking, canSpeak, speechAllowed, speechVoices, pickVoice } from './speech.js';
+export type { SpeechOptions } from './speech.js';
 export { MascotElement, defineMascot } from './element.js';
 export type { SayOptions } from './element.js';
 export { TAG } from './name.js';

@@ -19,6 +19,8 @@ export interface ChirplingProps extends Omit<MascotLook, 'arms' | 'feet'> {
   bubble?: 'right' | 'left' | 'top' | 'bottom';
   /** Turns all motion off. */
   still?: boolean;
+  /** Read the bubble text aloud: true for the page language, or a voice name or language tag such as 'en-GB'. */
+  speak?: boolean | string;
   className?: string;
   style?: CSSProperties;
 }
@@ -31,7 +33,7 @@ export const Chirpling = forwardRef<MascotElement | null, ChirplingProps>(functi
     defineMascot();
   }, []);
 
-  const { arms, feet, still, className, style, size, pitch, volume, ...rest } = props;
+  const { arms, feet, still, speak, className, style, size, pitch, volume, ...rest } = props;
   const attrs: Record<string, unknown> = { ref: inner, class: className, style };
   for (const [key, value] of Object.entries(rest)) {
     if (value !== undefined && value !== null) attrs[key] = String(value);
@@ -42,6 +44,7 @@ export const Chirpling = forwardRef<MascotElement | null, ChirplingProps>(functi
   if (arms === false) attrs['no-arms'] = '';
   if (feet === false) attrs['no-feet'] = '';
   if (still) attrs.still = '';
+  if (speak) attrs.speak = speak === true ? '' : speak;
   return createElement(TAG, attrs);
 });
 
