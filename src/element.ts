@@ -1,6 +1,6 @@
 // The <chirp-ling> custom element: the drawing, its motion, a speech bubble and a voice.
 
-import { drawMascot, normalizeLook, type MascotLook, type Mood } from './draw.js';
+import { drawMascot, lookFromSeed, normalizeLook, type MascotLook, type Mood } from './draw.js';
 import { playCue, speakChar, VOICES, type Voice } from './voice.js';
 import { TAG } from './name.js';
 import { MOTION_CSS } from './motion.js';
@@ -32,7 +32,7 @@ ${MOTION_CSS}
 .m-face{transform:translate(var(--m-look-x,0px),var(--m-look-y,0px));transition:transform .35s cubic-bezier(.2,.7,.3,1)}
 `;
 
-const LOOK_ATTRS = ['shape', 'color', 'accent', 'ink', 'face', 'accessory', 'mood', 'label', 'no-arms', 'no-feet'] as const;
+const LOOK_ATTRS = ['seed', 'shape', 'color', 'accent', 'ink', 'face', 'accessory', 'mood', 'label', 'no-arms', 'no-feet'] as const;
 
 export interface SayOptions {
   mood?: Mood;
@@ -119,13 +119,16 @@ export class MascotElement extends Base {
   /** The current look, read from the attributes. */
   get look(): Required<MascotLook> {
     const a = (n: string) => this.getAttribute(n) ?? undefined;
+    const seed = this.getAttribute('seed');
+    const base = seed ? lookFromSeed(seed) : {};
+    const pick = <K extends keyof MascotLook>(k: K, v: MascotLook[K] | undefined) => v ?? base[k];
     return normalizeLook({
-      shape: a('shape') as MascotLook['shape'],
-      color: a('color'),
-      accent: a('accent'),
-      ink: a('ink'),
-      face: a('face') as MascotLook['face'],
-      accessory: a('accessory') as MascotLook['accessory'],
+      shape: pick('shape', a('shape') as MascotLook['shape']),
+      color: pick('color', a('color')),
+      accent: pick('accent', a('accent')),
+      ink: pick('ink', a('ink')),
+      face: pick('face', a('face') as MascotLook['face']),
+      accessory: pick('accessory', a('accessory') as MascotLook['accessory']),
       mood: a('mood') as MascotLook['mood'],
       label: a('label'),
       arms: !this.hasAttribute('no-arms'),

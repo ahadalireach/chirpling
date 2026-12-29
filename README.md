@@ -27,10 +27,12 @@
 
 Empty states, onboarding, toasts, 404 pages and form errors usually get a line of grey text. Chirpling puts a small character there instead: it can look happy, confused or sleepy, say a line in a speech bubble, and (if you want) chirp while it types.
 
-- **Six bodies, three faces, six extras, any colours.** Pick on the [builder](https://chirpling.vercel.app#build) and copy the code.
+- **Six bodies, three faces, ten extras, any colours.** Pick on the [builder](https://chirpling.vercel.app#build) and copy the code.
 - **Twelve moods** with their own motion: idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave.
 - **A speech bubble** that types text and is read out by screen readers.
 - **`follow`** makes the face turn toward the pointer.
+- **A mascot per user:** `seed="ada@example.com"` always draws the same mascot, so it works as a default avatar. The seed never appears in the output.
+- **Export** from the builder as animated SVG, PNG, HTML, React or an image URL.
 - **Five voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
 - **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
 - **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
@@ -91,7 +93,8 @@ pip.hush();                                  // hide the bubble
 | `shape` | pebble, bean, square, drop, ghost, cloud | `pebble` |
 | `face` | dot, button, oval | `button` |
 | `mood` | idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave | `idle` |
-| `accessory` | none, sprout, antenna, ears, horns, bow | `none` |
+| `accessory` | none, sprout, antenna, ears, horns, bow, glasses, headphones, crown, cap | `none` |
+| `seed` | any text: picks shape, face, extra and colours; other attributes still win | |
 | `color` | any CSS colour (body) | `#ff8a4c` |
 | `accent` | any CSS colour (cheeks, feet, extras) | `#ff5f7e` |
 | `ink` | any CSS colour (eyes, mouth) | `#1f1b16` |
@@ -132,6 +135,18 @@ Same drawing, as an SVG image. Animated by default.
 ```
 
 Parameters: `shape`, `face`, `mood`, `accessory`, `color`, `accent`, `ink` (hex without `#`), `arms=0`, `feet=0`, `animate=0`, `size` (px, default 160), `label`.
+
+## Avatars from a seed
+
+```html
+<chirp-ling seed="user_4821"></chirp-ling>
+```
+
+```js
+import { lookFromSeed, drawMascot } from 'chirpling';
+
+const svg = drawMascot({ ...lookFromSeed(user.id), mood: 'happy' }, { size: 64 });
+```
 
 ## Just the drawing
 

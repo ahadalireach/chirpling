@@ -79,3 +79,13 @@ describe('follow', () => {
     });
   });
 });
+
+describe('seed', () => {
+  it('draws a look from the seed, and attributes still win', () => {
+    const a = make({ seed: 'sam' });
+    const b = make({ seed: 'sam', shape: 'ghost' });
+    expect(a.look.shape).toBe(make({ seed: 'sam' }).look.shape);
+    expect(b.look.shape).toBe('ghost');
+    expect(b.look.color).toBe(a.look.color);
+  });
+});

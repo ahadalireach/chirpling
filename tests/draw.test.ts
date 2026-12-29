@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESSORIES, drawMascot, FACES, MOODS, normalizeLook, safeColor, SHAPES } from '../src/draw';
+import { ACCESSORIES, drawMascot, FACES, MOODS, lookFromSeed, normalizeLook, safeColor, SHAPES } from '../src/draw';
 
 describe('drawMascot', () => {
   it('draws every shape, face, mood and accessory as one valid svg', () => {
@@ -58,5 +58,18 @@ describe('drawMascot options', () => {
     expect(drawMascot({})).not.toContain('<style>');
     expect(drawMascot({}, { size: 128 })).toContain('width="128"');
     expect(drawMascot({}, { size: 99999 })).toContain('width="2048"');
+  });
+});
+
+describe('lookFromSeed', () => {
+  it('gives the same look for the same seed and varied looks across seeds', () => {
+    expect(lookFromSeed('ada@example.com')).toEqual(lookFromSeed('ada@example.com'));
+    const looks = new Set(Array.from({ length: 200 }, (_, i) => JSON.stringify(lookFromSeed(`user-${i}`))));
+    expect(looks.size).toBeGreaterThan(180); // 2,160 looks: a few repeats in 200 are expected
+  });
+
+  it('never puts the seed in the drawing', () => {
+    const svg = drawMascot({ ...lookFromSeed('secret@mail.com'), label: '' });
+    expect(svg).not.toContain('secret');
   });
 });

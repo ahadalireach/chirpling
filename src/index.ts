@@ -1,4 +1,4 @@
-export { drawMascot, normalizeLook, safeColor, SHAPES, FACES, MOODS, ACCESSORIES, DEFAULT_LOOK } from './draw.js';
+export { drawMascot, normalizeLook, safeColor, lookFromSeed, SHAPES, FACES, MOODS, ACCESSORIES, DEFAULT_LOOK, PALETTES } from './draw.js';
 export type { MascotLook, Shape, Face, Mood, Accessory, DrawOptions } from './draw.js';
 export { MOTION_CSS } from './motion.js';
 export { speakChar, playCue, unlockVoice, VOICES } from './voice.js';

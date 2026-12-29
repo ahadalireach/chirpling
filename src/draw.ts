@@ -8,7 +8,7 @@ export const MOODS = [
   'idle', 'happy', 'love', 'wink', 'surprised', 'thinking',
   'confused', 'sad', 'sleepy', 'angry', 'celebrate', 'wave',
 ] as const;
-export const ACCESSORIES = ['none', 'sprout', 'antenna', 'ears', 'horns', 'bow'] as const;
+export const ACCESSORIES = ['none', 'sprout', 'antenna', 'ears', 'horns', 'bow', 'glasses', 'headphones', 'crown', 'cap'] as const;
 
 export type Shape = (typeof SHAPES)[number];
 export type Face = (typeof FACES)[number];
@@ -240,6 +240,50 @@ function feet(l: Required<MascotLook>, def: ShapeDef): string {
   return `<g fill="${l.accent}"><ellipse cx="45" cy="${y}" rx="9.5" ry="5.5"/><ellipse cx="75" cy="${y}" rx="9.5" ry="5.5"/></g>`;
 }
 
+/** Round frames over the eyes; drawn inside the face so they move with it. */
+function glasses(ink: string): string {
+  const [a, b] = EYE_X;
+  return `<g fill="#fff" fill-opacity=".22" stroke="${ink}" stroke-width="2.5">` +
+    `<circle cx="${a}" cy="${EYE_Y}" r="10"/><circle cx="${b}" cy="${EYE_Y}" r="10"/></g>` +
+    `<path d="M${a + 10} ${EYE_Y - 1}Q60 ${EYE_Y - 5} ${b - 10} ${EYE_Y - 1}M${a - 10} ${EYE_Y - 2}L${a - 17} ${EYE_Y - 5}M${b + 10} ${EYE_Y - 2}L${b + 17} ${EYE_Y - 5}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+
+/** Colour sets that look good together: [body, accent, ink]. */
+export const PALETTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['#ff8a4c', '#ff5f7e', '#1f1b16'], ['#ffc145', '#ff7b54', '#1f1b16'], ['#33c3a4', '#ffd166', '#16302b'],
+  ['#ff7aa2', '#ffd6e0', '#2b1520'], ['#6c8cff', '#ffc145', '#141a33'], ['#a5b4fc', '#ffb4c6', '#1c1d33'],
+  ['#8bd17c', '#ff9f68', '#17261a'], ['#ff6b6b', '#ffd93d', '#2b1414'], ['#f4a6ff', '#7ad7f0', '#2a1530'],
+  ['#c49bff', '#7ee0c3', '#221a33'], ['#5ec8f2', '#ff8fab', '#0f2633'], ['#ffb38a', '#7fc8a9', '#2b1a12'],
+];
+
+/** 32-bit FNV-1a with a final mix: small, fast, and the same in every browser and on the server. */
+function hash(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  // Final mix (from MurmurHash3) so the low bits change as much as the high ones.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/**
+ * The same seed always gives the same mascot, so a user ID or email
+ * can stand in for a profile picture. The seed itself never appears in the output.
+ */
+export function lookFromSeed(seed: string): MascotLook {
+  let part = 0;
+  // Each part gets its own hash of the seed, so the choices don't move together.
+  const take = <T>(list: readonly T[]): T => list[hash(`${seed}#${part++}`) % list.length];
+  const [color, accent, ink] = take(PALETTES);
+  return { shape: take(SHAPES), face: take(FACES), accessory: take(ACCESSORIES), color, accent, ink };
+}
+
 function accessory(l: Required<MascotLook>, def: ShapeDef, behind: boolean): string {
   const t = def.top;
   const { accent, ink, color } = l;
@@ -262,6 +306,20 @@ function accessory(l: Required<MascotLook>, def: ShapeDef, behind: boolean): str
       return behind ? '' :
         `<path d="M60 ${t + 2}V${t - 12}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` +
         `<circle class="m-glow" cx="60" cy="${t - 15}" r="5" fill="${accent}"/>`;
+    case 'headphones':
+      return behind
+        ? `<path d="M${def.side - 1} 56C${def.side - 1} ${t - 16} ${121 - def.side} ${t - 16} ${121 - def.side} 56" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
+        : `<g fill="${accent}" stroke="${ink}" stroke-width="2.5"><rect x="${def.side - 8}" y="45" width="13" height="25" rx="6"/><rect x="${115 - def.side}" y="45" width="13" height="25" rx="6"/></g>`;
+    case 'crown':
+      return behind ? '' :
+        `<path d="M45 ${t + 5}L43 ${t - 13}L52 ${t - 4}L60 ${t - 17}L68 ${t - 4}L77 ${t - 13}L75 ${t + 5}Z" fill="#ffc83d" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>` +
+        `<circle cx="60" cy="${t - 2}" r="2.6" fill="${accent}"/>`;
+    case 'cap':
+      return behind ? '' :
+        `<path d="M33 ${t + 15}C33 ${t - 9} 87 ${t - 9} 87 ${t + 15}Z" fill="${accent}"/>` +
+        `<path d="M81 ${t + 13}C93 ${t + 10} 103 ${t + 12} 106 ${t + 17}C98 ${t + 20} 88 ${t + 19} 79 ${t + 16}Z" fill="${accent}"/>` +
+        `<path d="M33 ${t + 15}C33 ${t - 9} 87 ${t - 9} 87 ${t + 15}Z" fill="${ink}" opacity=".1"/>` +
+        `<circle cx="60" cy="${t - 3}" r="2.5" fill="${ink}" opacity=".35"/>`;
     case 'bow':
       return behind ? '' :
         `<g transform="translate(80 ${t + 6}) rotate(18)" fill="${accent}">` +
@@ -329,6 +387,7 @@ export function drawMascot(input: MascotLook = {}, opts: DrawOptions = {}): stri
     `<g class="m-eyes">${eyes(l)}</g>` +
     cheeks(l) +
     mouth(l) +
+    (l.accessory === 'glasses' ? glasses(l.ink) : '') +
     `</g>` +
     accessory(l, def, false) +
     `</g>` +
