@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- `mood="wave"` now waves only the arm. Before, the whole mascot swung with it, and in images (the image API, an `<img>` of the SVG) the feet went past the edge.
+- README: the image API's `seed` parameter, and a line to put your mascot on your GitHub profile.
+
 ## 0.1.1
 
 - Clearer spoken voices: natural and neural voices, and Chrome's own voices, now come before the older system voices, and the usual region comes first (en-US over en-AU, de-DE over de-AT) unless the visitor's settings use another. Sound-effect voices are only used when asked for by name.
