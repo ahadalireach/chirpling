@@ -124,9 +124,8 @@ h3 { font-size: 18px; }
 /* The little window around the hero: each line it says shows one place a mascot lives. */
 .stage {
   position: relative; width: min(100%, 440px); aspect-ratio: 11 / 10; display: grid; place-items: end center; padding: 0 0 34px;
-  border: 1px solid var(--line-strong); border-radius: 18px; background-color: var(--raised);
-  background-image: radial-gradient(var(--line) 1px, transparent 1.3px); background-size: 18px 18px; background-position: 9px 49px;
-  box-shadow: 0 24px 48px -30px rgb(0 0 0 / .22); transition: background-color 700ms var(--ease);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background-color: var(--raised);
+  transition: background-color 700ms var(--ease);
 }
 .stage-bar { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .stage-bar i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--line-strong); }
@@ -139,19 +138,19 @@ h3 { font-size: 18px; }
 .scene-empty span:nth-child(2) { width: 72%; }
 .scene-empty span:nth-child(3) { width: 46%; }
 .scene-toast { right: 16px; bottom: 16px; z-index: 2; transform: translateY(14px); }
-.toast { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px 8px 10px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; box-shadow: 0 12px 24px -12px rgb(0 0 0 / .45); }
+.toast { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px 8px 10px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; }
 .toast svg { width: 16px; height: 16px; fill: #8bd17c; }
 .scene-colors { left: 50%; bottom: 12px; display: flex; gap: 8px; transform: translate(-50%, 8px); }
 .scene-colors i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--raised), 0 0 0 3px var(--line); }
 .scene-code { left: 16px; bottom: 16px; transform: translateY(8px); }
-.scene-code code { display: inline-block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--accent); font-size: 13px; }
+.scene-code code { display: inline-block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font-size: 13px; }
 [data-scene='empty'] .stage-title, [data-scene='empty'] .stage-count,
 [data-scene='empty'] .scene-empty, [data-scene='toast'] .scene-toast, [data-scene='code'] .scene-code { opacity: 1; transform: none; }
 [data-scene='colors'] .scene-colors { opacity: 1; transform: translate(-50%, 0); }
 .stage[data-scene='nap'] { background-color: color-mix(in srgb, var(--raised) 78%, #2b3470); }
 
 /* The sound switch: a real button, since talking is the point. */
-.sound { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--raised); color: var(--ink); font: 500 14px var(--sans); cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms; }
+.sound { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 11px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--raised); color: var(--ink); font: 500 14px var(--sans); cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms; }
 .sound:hover { border-color: var(--ink); }
 .sound svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
 .sound .snd-on, .sound[aria-pressed='true'] .snd-off { display: none; }
@@ -166,10 +165,8 @@ main > section { padding: 80px 0; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; transition: none; } }
 main > section.hero { border-top: 0; }
 .head { margin-bottom: 32px; max-width: 60ch; }
-.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; font: 500 12px var(--mono); letter-spacing: .08em; color: var(--accent); }
-.eyebrow::before { content: ''; width: 20px; height: 1px; background: currentColor; }
 /* Two sections sit on soft panels tinted from the mascots' own colour sets. */
-main > section.tint { border-top: 0; border-radius: 28px; padding: 64px clamp(20px, 5vw, 56px); background: var(--tint); }
+main > section.tint { border-top: 0; border-radius: var(--radius); padding: 64px clamp(20px, 5vw, 56px); background: var(--tint); }
 main > section.tint + section { border-top: 0; }
 .tint-warm { --tint: #fbe8db; }
 .tint-cool { --tint: #ddefe6; }
@@ -275,8 +272,8 @@ td:first-child { white-space: nowrap; }
     .top nav[popover]:not(:popover-open) { display: none; }
     .top nav:popover-open {
       position: fixed; inset: 60px 14px auto auto; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
-      min-width: 220px; padding: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px;
-      box-shadow: 0 14px 36px rgb(0 0 0 / .14); opacity: 1; translate: 0 0; transition: opacity 160ms var(--ease), translate 160ms var(--ease);
+      min-width: 220px; padding: 6px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgb(0 0 0 / .06); opacity: 1; translate: 0 0; transition: opacity 160ms var(--ease), translate 160ms var(--ease);
     }
     .top nav:popover-open a { height: 44px; padding: 0 12px; color: var(--ink); }
     .top nav:popover-open .nav-sep { width: auto; height: 1px; margin: 4px 8px; }
