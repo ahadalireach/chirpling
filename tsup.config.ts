@@ -1,4 +1,14 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
+
+// The React wrapper uses hooks, so frameworks with server components (Next.js App Router)
+// need it marked as client code. Only that entry gets the directive.
+function markClient(): void {
+  for (const file of ['dist/react.js', 'dist/react.cjs']) {
+    const code = readFileSync(file, 'utf8');
+    if (!code.startsWith("'use client'")) writeFileSync(file, `'use client';\n${code}`);
+  }
+}
 
 export default defineConfig([
   {
@@ -8,6 +18,7 @@ export default defineConfig([
     clean: true,
     treeshake: true,
     external: ['react'],
+    onSuccess: async () => markClient(),
   },
   {
     // One file for a plain <script> tag (unpkg / jsDelivr): registers <chirp-ling> and exposes window.Chirpling.
