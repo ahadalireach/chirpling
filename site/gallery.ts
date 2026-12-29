@@ -1,8 +1,10 @@
 import { ACCESSORIES, defineMascot, drawMascot, FACES, MOODS, PALETTES, SHAPES, type MascotElement } from '../src/index.js';
 import { ui } from './i18n';
+import { wireTheme } from './chrome';
 import { builderLink, downloadPng, downloadSvg, snippet, svgText, type Design, type Tab } from './snippets';
 
 defineMascot();
+wireTheme();
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const $$ = <T extends Element = HTMLElement>(sel: string) => Array.from(document.querySelectorAll(sel)) as T[];

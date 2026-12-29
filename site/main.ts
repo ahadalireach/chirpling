@@ -3,6 +3,7 @@ import {
   type MascotElement, type Mood,
 } from '../src/index.js';
 import { SITE, ui } from './i18n';
+import { wireTheme } from './chrome';
 import { downloadPng, downloadSvg, snippet, svgText, type Tab } from './snippets';
 
 defineMascot();
@@ -362,18 +363,7 @@ startHero();
 
 // ---------- theme ----------
 
-$('#theme').addEventListener('click', () => {
-  const dark = document.documentElement.dataset.theme !== 'dark';
-  if (dark) document.documentElement.dataset.theme = 'dark';
-  else delete document.documentElement.dataset.theme;
-  $<HTMLMetaElement>('meta[name=theme-color]').content = dark ? '#1b1a17' : '#f2f1ed';
-  try {
-    if (dark) localStorage.theme = 'dark';
-    else localStorage.removeItem('theme');
-  } catch {
-    /* private mode: the choice just isn't kept */
-  }
-});
+wireTheme();
 
 // ---------- sections ease in as they arrive ----------
 
