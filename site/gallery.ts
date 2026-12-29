@@ -1,10 +1,10 @@
-import { ACCESSORIES, defineMascot, drawMascot, FACES, MOODS, PALETTES, SHAPES, type MascotElement } from '../src/index.js';
+import { ACCESSORIES, defineMascot, drawMascot, FACES, MOODS, MOTION_CSS, PALETTES, SHAPES, type MascotElement } from '../src/index.js';
 import { ui } from './i18n';
-import { wireTheme } from './chrome';
+import { wireHeader } from './chrome';
 import { builderLink, downloadPng, downloadSvg, snippet, svgText, type Design, type Tab } from './snippets';
 
 defineMascot();
-wireTheme();
+wireHeader();
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const $$ = <T extends Element = HTMLElement>(sel: string) => Array.from(document.querySelectorAll(sel)) as T[];
@@ -16,7 +16,8 @@ const PAGE = 48;
 type Key = 'shape' | 'accessory' | 'mood' | 'face';
 const LISTS: Record<Key, readonly string[]> = { shape: SHAPES, accessory: ACCESSORIES, mood: MOODS, face: FACES };
 const filter: Record<Key, string> = { shape: 'all', accessory: 'all', mood: 'all', face: 'all' };
-let palette = 0;
+/** -1 mixes the colour sets across the cards; 0 to 11 uses one set for all of them. */
+let palette = -1;
 let shown = 0;
 let results: Design[] = [];
 
@@ -40,6 +41,21 @@ for (const key of Object.keys(LISTS) as Key[]) {
   }
 }
 
+{
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch swatch-all';
+  b.dataset.index = '-1';
+  b.setAttribute('aria-label', allLabel);
+  b.title = allLabel;
+  b.style.background = `conic-gradient(${PALETTES.slice(0, 6).map(([c], i) => `${c} ${(i * 100) / 6}% ${((i + 1) * 100) / 6}%`).join(', ')})`;
+  b.addEventListener('click', () => {
+    palette = -1;
+    run();
+  });
+  $('#galSwatches').append(b);
+}
+
 PALETTES.forEach(([color, accent], i) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -57,8 +73,18 @@ PALETTES.forEach(([color, accent], i) => {
   $('#galSwatches').append(b);
 });
 
+/**
+ * With mixed colours each design always gets the same set, so cards keep their colours when filters change.
+ * The weights make neighbouring cards in the grid differ.
+ */
+function mixed(shape: string, accessory: string, mood: string, face: string): number {
+  const at = (list: readonly string[], v: string) => list.indexOf(v);
+  const n = at(SHAPES, shape) * 5 + at(ACCESSORIES, accessory) * 7 + at(MOODS, mood) * 11 + at(FACES, face) * 3;
+  return n % PALETTES.length;
+}
+
 function design(shape: string, accessory: string, mood: string, face: string): Design {
-  const [color, accent, ink] = PALETTES[palette];
+  const [color, accent, ink] = PALETTES[palette < 0 ? mixed(shape, accessory, mood, face) : palette];
   return { shape, accessory, mood, face, color, accent, ink, arms: true, feet: true, still: false };
 }
 
@@ -75,6 +101,15 @@ const grid = $('#galGrid');
 const more = $<HTMLButtonElement>('#galMore');
 const count = $('#gal-count');
 const fmt = new Intl.NumberFormat(lang);
+
+// The cards are still drawings; the one under the pointer (or with keyboard focus) plays its motion.
+// The package's motion rules are added once for the page, and held back on every other card.
+const motion = document.createElement('style');
+motion.textContent =
+  MOTION_CSS.replace(/@media \(prefers-reduced-motion:reduce\)\{[^\n]*\n?/, '') +
+  '.gal-card:not(:hover):not(:focus-visible) svg *{animation:none!important}' +
+  '@media (prefers-reduced-motion:reduce){.gal-card svg *{animation:none!important}}';
+document.head.append(motion);
 
 function card(d: Design): HTMLButtonElement {
   const b = document.createElement('button');
@@ -173,7 +208,7 @@ $('.copy-install').addEventListener('click', (e) => void copy('npm i chirpling',
 function writeHash(): void {
   const p = new URLSearchParams();
   for (const k of Object.keys(LISTS) as Key[]) if (filter[k] !== 'all') p.set(k, filter[k]);
-  if (palette) p.set('palette', String(palette));
+  if (palette >= 0) p.set('palette', String(palette));
   history.replaceState(null, '', p.toString() ? `#${p}` : location.pathname);
 }
 
@@ -183,7 +218,8 @@ function readHash(): void {
     const v = p.get(k);
     if (v && (LISTS[k].includes(v) || v === 'all')) filter[k] = v;
   }
-  const i = Number(p.get('palette'));
+  const raw = p.get('palette');
+  const i = raw === null || raw === '' ? NaN : Number(raw);
   if (Number.isInteger(i) && i >= 0 && i < PALETTES.length) palette = i;
 }
 
