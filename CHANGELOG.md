@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Clearer spoken voices: natural and neural voices, and Chrome's own voices, now come before the older system voices, and the usual region comes first (en-US over en-AU, de-DE over de-AT) unless the visitor's settings use another. Sound-effect voices are only used when asked for by name.
+- Emoji, symbols and markdown marks are left out of what the voice hears. New `speakable()` export shows the text as the voice will hear it.
+- `say(text, { spoken })` gives the voice a different text from the bubble, for names or abbreviations it would say wrongly.
+- The voice follows `pitch` only a little, and the mood chirp no longer plays over the first spoken word.
+- README: a size badge that loads.
+
 ## 0.1.0
 
 First release.
