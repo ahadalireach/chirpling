@@ -1,9 +1,9 @@
 import {
   ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, lookFromSeed, MOODS, PALETTES, SHAPES, unlockVoice, VOICES,
-  type MascotLook,
   type MascotElement, type Mood,
 } from '../src/index.js';
-import { ui } from './i18n';
+import { SITE, ui } from './i18n';
+import { downloadPng, downloadSvg, snippet, svgText, type Tab } from './snippets';
 
 defineMascot();
 
@@ -11,7 +11,6 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll(sel)) as T[];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SITE = 'https://chirpling.vercel.app';
 const T = ui(document.documentElement.lang);
 
 // ---------- hero ----------
@@ -95,14 +94,14 @@ MOODS.forEach((mood, i) => {
 
 interface State {
   shape: string; face: string; accessory: string; mood: string; voice: string;
-  color: string; accent: string; ink: string; pitch: number; arms: boolean; feet: boolean; say: string;
+  color: string; accent: string; ink: string; pitch: number; arms: boolean; feet: boolean; still: boolean; say: string;
 }
 
 const preview = $<MascotElement>('#preview');
 const defaults: State = {
   shape: DEFAULT_LOOK.shape, face: DEFAULT_LOOK.face, accessory: 'sprout', mood: 'happy', voice: 'off',
   color: DEFAULT_LOOK.color, accent: DEFAULT_LOOK.accent, ink: DEFAULT_LOOK.ink,
-  pitch: 1, arms: true, feet: true, say: T.say,
+  pitch: 1, arms: true, feet: true, still: false, say: T.say,
 };
 let state: State = { ...defaults, ...readHash() };
 
@@ -173,6 +172,7 @@ function render(): void {
   else preview.setAttribute('voice', state.voice);
   preview.toggleAttribute('no-arms', !state.arms);
   preview.toggleAttribute('no-feet', !state.feet);
+  preview.toggleAttribute('still', state.still);
 
   for (const name of Object.keys(OPTIONS)) {
     for (const b of $$(`.opts[data-name="${name}"] .opt`)) {
@@ -186,6 +186,7 @@ function render(): void {
   $<HTMLInputElement>('input[name="pitch"]').value = String(state.pitch);
   $<HTMLInputElement>('input[name="arms"]').checked = state.arms;
   $<HTMLInputElement>('input[name="feet"]').checked = state.feet;
+  $<HTMLInputElement>('input[name="still"]').checked = state.still;
   const sayInput = $<HTMLInputElement>('input[name="say"]');
   if (sayInput.value !== state.say) sayInput.value = state.say;
   renderSnippet();
@@ -202,47 +203,10 @@ for (const b of $$<HTMLButtonElement>('.tabs button')) {
   });
 }
 
-function changed(): Array<[string, string]> {
-  const out: Array<[string, string]> = [];
-  const keys = ['shape', 'face', 'accessory', 'mood', 'color', 'accent', 'ink'] as const;
-  const base = { ...DEFAULT_LOOK, accessory: 'none', mood: 'idle' } as Record<string, unknown>;
-  for (const k of keys) if (state[k] !== base[k]) out.push([k, state[k]]);
-  if (state.voice !== 'off') out.push(['voice', state.voice]);
-  if (state.voice !== 'off' && state.pitch !== 1) out.push(['pitch', String(state.pitch)]);
-  return out;
-}
-
-function imageUrl(): string {
-  const p = new URLSearchParams();
-  for (const [k, v] of changed()) if (k !== 'voice' && k !== 'pitch') p.set(k, v.replace(/^#/, ''));
-  if (!state.arms) p.set('arms', '0');
-  if (!state.feet) p.set('feet', '0');
-  const q = p.toString();
-  return `${SITE}/api/svg${q ? `?${q}` : ''}`;
-}
-
-const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
-function snippet(): string {
-  const pairs = changed();
-  if (tab === 'html') {
-    const attrs = pairs.map(([k, v]) => ` ${k}="${v}"`).join('') +
-      (state.arms ? '' : ' no-arms') + (state.feet ? '' : ' no-feet') +
-      (state.say ? ` say="${escAttr(state.say)}"` : '');
-    return `<script src="https://cdn.jsdelivr.net/npm/chirpling"></script>\n\n<chirp-ling${attrs}></chirp-ling>`;
-  }
-  if (tab === 'react') {
-    const props = pairs.map(([k, v]) => (k === 'pitch' ? ` ${k}={${v}}` : ` ${k}="${v}"`)).join('') +
-      (state.arms ? '' : ' arms={false}') + (state.feet ? '' : ' feet={false}') +
-      (state.say ? ` say="${state.say.replace(/"/g, '&quot;')}"` : '');
-    return `import { Chirpling } from 'chirpling/react';\n\nexport function Hello() {\n  return <Chirpling${props} />;\n}`;
-  }
-  if (tab === 'img') return `<img src="${imageUrl()}" width="160" alt="Mascot" />`;
-  return `![Mascot](${imageUrl()})`;
-}
+const snippetNow = () => snippet(tab as Tab, state);
 
 function renderSnippet(): void {
-  $('#snippet').textContent = snippet();
+  $('#snippet').textContent = snippetNow();
 }
 
 async function copy(text: string, btn: HTMLElement): Promise<void> {
@@ -261,7 +225,7 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     /* clipboard blocked: the text is still visible to select */
   }
 }
-$('#copySnippet').addEventListener('click', (e) => void copy(snippet(), e.currentTarget as HTMLElement));
+$('#copySnippet').addEventListener('click', (e) => void copy(snippetNow(), e.currentTarget as HTMLElement));
 $('.copy-install').addEventListener('click', (e) => void copy('npm i chirpling', e.currentTarget as HTMLElement));
 
 $('#replay').addEventListener('click', () => {
@@ -275,43 +239,9 @@ $('#random').addEventListener('click', () => {
   const [color, accent, ink] = r(PALETTES);
   setState({ shape: r(SHAPES), face: r(FACES), accessory: r(ACCESSORIES), mood: r(MOODS), color, accent, ink });
 });
-function currentLook(): MascotLook {
-  return {
-    shape: state.shape as MascotLook['shape'], face: state.face as MascotLook['face'],
-    accessory: state.accessory as MascotLook['accessory'], mood: state.mood as MascotLook['mood'],
-    color: state.color, accent: state.accent, ink: state.ink, arms: state.arms, feet: state.feet, label: 'Mascot',
-  };
-}
-
-function save(blob: Blob, name: string): void {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-const fileName = () => `chirpling-${state.shape}-${state.accessory}-${state.mood}`;
-
-$('#download').addEventListener('click', () => {
-  save(new Blob([drawMascot(currentLook(), { animate: true, size: 512 })], { type: 'image/svg+xml' }), `${fileName()}.svg`);
-});
-
-$('#copySvg').addEventListener('click', (e) => void copy(drawMascot(currentLook(), { animate: true }), e.currentTarget as HTMLElement));
-
-// PNG: draw the still SVG onto a canvas at 2x, transparent background.
-$('#png').addEventListener('click', () => {
-  const size = 512;
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = size * 2;
-    canvas.height = Math.round((size * 2 * 140) / 136);
-    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => blob && save(blob, `${fileName()}.png`), 'image/png');
-  };
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawMascot(currentLook(), { size }))}`;
-});
+$('#download').addEventListener('click', () => downloadSvg(state));
+$('#png').addEventListener('click', () => downloadPng(state));
+$('#copySvg').addEventListener('click', (e) => void copy(svgText(state), e.currentTarget as HTMLElement));
 
 // ---------- avatars from a seed ----------
 
@@ -362,10 +292,24 @@ function writeHash(): void {
 function readHash(): Partial<State> {
   const p = new URLSearchParams(location.hash.slice(1));
   const out: Record<string, unknown> = {};
+  const lists: Record<string, readonly string[]> = {
+    shape: SHAPES, face: FACES, accessory: ACCESSORIES, mood: MOODS, voice: VOICES,
+  };
   for (const [k, v] of p) {
     if (!(k in defaults)) continue;
     const d = defaults[k as keyof State];
-    out[k] = typeof d === 'boolean' ? v === 'true' : typeof d === 'number' ? Number(v) || d : v.slice(0, 120);
+    if (lists[k]) {
+      if (lists[k].includes(v)) out[k] = v; // unknown values (old links) keep the default
+    } else if (k === 'color' || k === 'accent' || k === 'ink') {
+      if (/^#[0-9a-f]{6}$/i.test(v)) out[k] = v.toLowerCase();
+    } else if (typeof d === 'boolean') {
+      out[k] = v === 'true';
+    } else if (typeof d === 'number') {
+      const n = Number(v);
+      if (Number.isFinite(n)) out[k] = Math.min(2, Math.max(0.5, n));
+    } else {
+      out[k] = v.slice(0, 120);
+    }
   }
   return out as Partial<State>;
 }
@@ -447,3 +391,30 @@ if ('IntersectionObserver' in window && !reduced) {
     io.observe(el);
   }
 }
+
+// ---------- questions open and close smoothly ----------
+
+for (const item of $$<HTMLDetailsElement>('.faq-list details')) {
+  const summary = item.querySelector('summary')!;
+  const body = item.querySelector<HTMLElement>('.faq-a')!;
+  let anim: Animation | null = null;
+  summary.addEventListener('click', (e) => {
+    if (reduced || !body.animate) return; // let the browser toggle at once
+    e.preventDefault();
+    anim?.cancel();
+    const opening = !item.open;
+    if (opening) item.open = true;
+    const full = body.scrollHeight;
+    anim = body.animate(
+      { height: opening ? ['0px', `${full}px`] : [`${body.offsetHeight}px`, '0px'], opacity: opening ? [0, 1] : [1, 0] },
+      { duration: 260, easing: 'cubic-bezier(.2,.7,.3,1)' },
+    );
+    anim.onfinish = () => {
+      if (!opening) item.open = false;
+      anim = null;
+    };
+  });
+}
+
+// A link from the gallery opens the builder with that design loaded.
+if (location.hash.includes('=')) requestAnimationFrame(() => $('#build').scrollIntoView({ block: 'start' }));

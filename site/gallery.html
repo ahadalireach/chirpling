@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- Gallery source for every language. vite.config.ts fills it like page.html and writes gallery/index.html, de/gallery/index.html, ... -->
+<html lang="{{lang}}">
+{{> head}}
+<body>
+{{> header}}
+
+  <main>
+    <section class="gal-top wrap">
+      <div>
+        <h1>{{gal.h1}}</h1>
+        <p class="lede">{{gal.sub}}</p>
+      </div>
+      <aside class="pkg" aria-labelledby="pkg-title">
+        <h2 id="pkg-title">{{npm.title}}</h2>
+        <div class="install">
+          <code>npm i chirpling</code>
+          <button class="copy-install" type="button"><span class="copy-hint">{{copy}}</span></button>
+        </div>
+        <dl>
+          <div><dt>{{npm.version}}</dt><dd>{{VERSION}}</dd></div>
+          <div><dt>{{npm.size}}</dt><dd>7&nbsp;kB gzip</dd></div>
+          <div><dt>{{npm.deps}}</dt><dd>{{npm.none}}</dd></div>
+          <div><dt>{{npm.licence}}</dt><dd>MIT</dd></div>
+        </dl>
+        <p class="pkg-links">
+          <a href="https://www.npmjs.com/package/chirpling">npm</a>
+          <a href="https://github.com/ahadalireach/chirpling">GitHub</a>
+          <a href="https://cdn.jsdelivr.net/npm/chirpling/">jsDelivr</a>
+          <a href="{{home}}#docs">{{nav.docs}}</a>
+        </p>
+      </aside>
+    </section>
+
+    <section class="gal wrap" aria-labelledby="gal-count">
+      <form class="filters" id="filters" onsubmit="return false" data-all="{{a:gal.all}}">
+        <div class="row"><span class="row-label">{{row.body}}</span><div class="opts" data-filter="shape"></div></div>
+        <div class="row"><span class="row-label">{{row.extra}}</span><div class="opts" data-filter="accessory"></div></div>
+        <div class="row"><span class="row-label">{{row.mood}}</span><div class="opts" data-filter="mood"></div></div>
+        <div class="row"><span class="row-label">{{row.eyes}}</span><div class="opts" data-filter="face"></div></div>
+        <div class="row"><span class="row-label">{{row.colours}}</span><div class="swatches" id="galSwatches"></div></div>
+      </form>
+      <p class="gal-count" id="gal-count" aria-live="polite" data-template="{{a:gal.count}}"></p>
+      <div class="gal-grid" id="galGrid"></div>
+      <div class="gal-more"><button type="button" class="btn" id="galMore">{{gal.more}}</button></div>
+    </section>
+  </main>
+
+  <dialog class="detail" id="detail" aria-labelledby="detailName">
+    <div class="detail-inner">
+      <div class="detail-head">
+        <h2 id="detailName"></h2>
+        <button type="button" class="icon-btn" id="detailClose" aria-label="{{a:gal.close}}">✕</button>
+      </div>
+      <div class="detail-body">
+        <div class="preview detail-preview"><chirp-ling id="detailMascot" size="180" label="{{a:preview.label}}"></chirp-ling></div>
+        <div class="detail-side">
+          <label class="check-line"><input type="checkbox" id="detailStill" /> {{check.still}}</label>
+          <div class="code">
+            <div class="tabs" role="tablist" aria-label="{{a:tabs.label}}">
+              <button role="tab" aria-selected="true" data-tab="html">HTML</button>
+              <button role="tab" aria-selected="false" data-tab="react">React</button>
+              <button role="tab" aria-selected="false" data-tab="img">{{tab.image}}</button>
+              <button role="tab" aria-selected="false" data-tab="md">Markdown</button>
+              <button type="button" class="copy" id="detailCopy">{{copy}}</button>
+            </div>
+            <pre><code id="detailCode"></code></pre>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="detailSvg">{{btn.download}}</button>
+            <button type="button" class="btn" id="detailPng">{{btn.png}}</button>
+            <button type="button" class="btn" id="detailCopySvg">{{btn.copysvg}}</button>
+            <a class="btn primary" id="detailEdit" href="{{home}}#build">{{gal.edit}}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+{{> footer}}
+
+  <script type="module" src="/gallery.ts"></script>
+</body>
+</html>

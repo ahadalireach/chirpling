@@ -1,46 +1,9 @@
 <!doctype html>
 <!-- Source for every language. vite.config.ts fills {{key}} from i18n.ts and writes index.html, de/index.html, ... Edit this file, not those. -->
 <html lang="{{lang}}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{a:meta.title}}</title>
-  <meta name="description" content="{{a:meta.desc}}" />
-  <meta name="author" content="Ahad Ali" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#f2f1ed" />
-  {{SEO}}
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Chirpling" />
-  <meta property="og:title" content="{{a:meta.title}}" />
-  <meta property="og:description" content="{{a:meta.desc}}" />
-  <meta property="og:image" content="https://chirpling.vercel.app/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Chirpling: little mascots that talk" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{{a:meta.title}}" />
-  <meta name="twitter:description" content="{{a:meta.desc}}" />
-  <meta name="twitter:image" content="https://chirpling.vercel.app/og.png" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-  <script>try{if(localStorage.theme==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#1b1a17"}}catch{}</script>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
+{{> head}}
 <body>
-  <header class="top">
-    <a class="brand" href="{{home}}">
-      <chirp-ling shape="pebble" mood="happy" size="28" label="" still></chirp-ling>
-      chirpling
-    </a>
-    <nav aria-label="{{a:nav.main}}">
-      <a href="#build">{{nav.build}}</a>
-      <a href="#docs">{{nav.docs}}</a>
-      <a href="https://www.npmjs.com/package/chirpling" aria-label="npm">{{ICON:npm}}<span class="label">npm</span></a>
-      <a href="https://github.com/ahadalireach/chirpling" aria-label="GitHub">{{ICON:github}}<span class="label">GitHub</span></a>
-      <button type="button" class="icon-btn theme" id="theme" aria-label="{{a:theme.label}}">{{ICON:sun}}{{ICON:moon}}</button>
-    </nav>
-  </header>
+{{> header}}
 
   <main>
     <section class="hero wrap">
@@ -122,6 +85,7 @@
             <div class="checks">
               <label><input type="checkbox" name="arms" checked /> {{check.arms}}</label>
               <label><input type="checkbox" name="feet" checked /> {{check.feet}}</label>
+              <label><input type="checkbox" name="still" /> {{check.still}}</label>
             </div>
           </div>
           <div class="row">
@@ -212,6 +176,20 @@ import 'chirpling/auto'; // registers &lt;chirp-ling&gt;</code></pre>
 
 &lt;Chirpling shape="bean" mood="love" say="Thanks!" /&gt;</code></pre>
 
+        <h3>{{d.frameworks}}</h3>
+        <p>{{d.frameworks.p}}</p>
+        <pre><code>// Vue: vite.config.ts
+vue({ template: { compilerOptions: { isCustomElement: (tag) =&gt; tag === 'chirp-ling' } } })
+
+// Angular: the component that uses it
+@Component({ schemas: [CUSTOM_ELEMENTS_SCHEMA] })
+
+// Svelte, Solid, Astro, plain JS: import once in client code, then use the tag
+import 'chirpling/auto';
+
+// Next.js App Router: the React entry is already marked 'use client'
+import { Chirpling } from 'chirpling/react';</code></pre>
+
         <h3>{{d.code}}</h3>
         <pre><code>const pip = document.querySelector('chirp-ling');
 
@@ -258,28 +236,16 @@ pip.hush();                       // hide the bubble</code></pre>
         <h2 id="faq-title">{{faq.title}}</h2>
       </div>
       <div class="faq-list">
-        <details><summary>{{faq.q1}}</summary><p>{{faq.a1}}</p></details>
-        <details><summary>{{faq.q2}}</summary><p>{{faq.a2}}</p></details>
-        <details><summary>{{faq.q3}}</summary><p>{{faq.a3}}</p></details>
-        <details><summary>{{faq.q4}}</summary><p>{{faq.a4}}</p></details>
-        <details><summary>{{faq.q5}}</summary><p>{{faq.a5}}</p></details>
+        <details><summary>{{faq.q1}}</summary><div class="faq-a"><p>{{faq.a1}}</p></div></details>
+        <details><summary>{{faq.q2}}</summary><div class="faq-a"><p>{{faq.a2}}</p></div></details>
+        <details><summary>{{faq.q3}}</summary><div class="faq-a"><p>{{faq.a3}}</p></div></details>
+        <details><summary>{{faq.q4}}</summary><div class="faq-a"><p>{{faq.a4}}</p></div></details>
+        <details><summary>{{faq.q5}}</summary><div class="faq-a"><p>{{faq.a5}}</p></div></details>
       </div>
     </section>
   </main>
 
-  <footer class="foot wrap">
-    <div class="foot-row">
-      <span class="foot-label">{{ask.label}}</span>
-      {{ASK}}
-    </div>
-    <nav class="foot-row" aria-label="{{a:lang.label}}">
-      {{LANGS}}
-    </nav>
-    <div class="foot-row foot-end">
-      <p>{{foot.made}}</p>
-      <p><a href="https://github.com/ahadalireach/chirpling">{{foot.source}}</a> <a href="https://github.com/ahadalireach/chirpling/issues">{{foot.issue}}</a></p>
-    </div>
-  </footer>
+{{> footer}}
 
   <script type="module" src="/main.ts"></script>
 </body>
