@@ -17,3 +17,6 @@ site/dist
 
 .vercel
 .env*
+
+# private working notes
+NOTES.md
