@@ -21,20 +21,29 @@ const lineMoods: Mood[] = ['wave', 'happy', 'thinking', 'love', 'celebrate', 'sl
 const lines: Array<[Mood, string]> = lineMoods.map((m, i) => [m, T.lines[i]]);
 let line = 0;
 let heroTimer = 0;
+let heroRun = 0;
 
-function nextLine(): void {
-  const [mood, text] = lines[line++ % lines.length];
-  void hero.say(text, { mood });
+/** Stops the line loop; a line that is still being said finishes on its own. */
+function stopHero(): void {
+  heroRun++;
+  clearTimeout(heroTimer);
 }
 
+/** Says the next line, waits for it to finish (typing, and the voice when sound is on), then pauses. */
 function startHero(): void {
-  clearInterval(heroTimer);
-  nextLine();
-  if (!reduced) heroTimer = window.setInterval(nextLine, 4200);
+  stopHero();
+  const run = heroRun;
+  const step = async () => {
+    const [mood, text] = lines[line++ % lines.length];
+    await hero.say(text, { mood });
+    if (reduced || run !== heroRun) return;
+    heroTimer = window.setTimeout(step, hero.hasAttribute('speak') ? 1600 : 3200);
+  };
+  void step();
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) clearInterval(heroTimer);
+  if (document.hidden) stopHero();
   else startHero();
 });
 
@@ -48,10 +57,13 @@ soundBtn.addEventListener('click', () => {
   if (on) {
     hero.setAttribute('voice', 'chirp');
     preview.setAttribute('voice', state.voice === 'off' ? 'chirp' : state.voice);
-    if (state.voice === 'off') setState({ voice: 'chirp' });
+    if (state.voice === 'off') setState({ voice: 'chirp' }, false);
+    startHero(); // speak right away, inside the click, so phones allow it
   } else {
+    hero.hush();
     hero.removeAttribute('voice');
-    setState({ voice: 'off' });
+    setState({ voice: 'off' }, false);
+    startHero();
   }
 });
 
@@ -66,7 +78,7 @@ hero.addEventListener('click', () => {
 });
 let resumeTimer = 0;
 function startHeroLater(): void {
-  clearInterval(heroTimer);
+  stopHero();
   clearTimeout(resumeTimer);
   resumeTimer = window.setTimeout(startHero, 5000);
 }
@@ -222,7 +234,7 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     if (hint) hint.textContent = T.copied;
     else btn.textContent = T.copied;
     setTimeout(() => { btn.innerHTML = old; btn.classList.remove('done'); }, 1400);
-    clearInterval(heroTimer);
+    stopHero();
     void hero.say(T.copiedLine, { mood: 'celebrate' });
     startHeroLater();
   } catch {
