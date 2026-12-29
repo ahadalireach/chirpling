@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import handler from '../api/svg';
+import { drawMascot, lookFromSeed } from '../src/draw';
 
 function call(query: Record<string, string>) {
   const headers: Record<string, string> = {};
@@ -31,6 +32,21 @@ describe('GET /api/svg', () => {
     expect(r.body).not.toContain('<script');
     expect(r.body).not.toContain('<b>');
     expect(r.body).not.toMatch(/NaN/);
+  });
+
+  it('draws the same mascot as the seed attribute, and other parameters still win', () => {
+    const look = lookFromSeed('ada-lovelace');
+    const r = call({ seed: 'ada-lovelace', animate: '0' });
+    expect(r.body).toBe(drawMascot({ ...look, label: 'Chirpling mascot' }, { animate: false, size: 160 }));
+    expect(r.body).not.toContain('ada-lovelace');
+    const own = call({ seed: 'ada-lovelace', color: '123456' });
+    expect(own.body).toContain('#123456');
+    expect(own.body).not.toContain(look.color!);
+  });
+
+  it('keeps long seeds whole up to 100 characters, like the site', () => {
+    const long = 'a'.repeat(80);
+    expect(call({ seed: long, animate: '0' }).body).toBe(drawMascot({ ...lookFromSeed(long), label: 'Chirpling mascot' }, { animate: false, size: 160 }));
   });
 
   it('can turn off arms and animation', () => {

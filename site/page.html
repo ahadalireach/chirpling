@@ -74,6 +74,16 @@
       </div>
       <div class="seed-grid" id="seedGrid"></div>
       <p class="note">{{seed.hint}}</p>
+      <div class="seed-readme">
+        <div>
+          <h3>{{seed.gh.title}}</h3>
+          <p>{{seed.gh.sub}}</p>
+        </div>
+        <div>
+          <pre><code id="readmeCode"></code></pre>
+          <button type="button" class="btn" id="shareSeed" data-text="{{a:seed.gh.text}}">{{seed.gh.share}}</button>
+        </div>
+      </div>
     </section>
 
     <section id="build" class="builder wrap reveal" aria-labelledby="build-title">

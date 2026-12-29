@@ -1,7 +1,8 @@
 // GET /api/svg?shape=bean&mood=happy&color=ffb627 -> the mascot as an SVG image (animated by default).
+// GET /api/svg?seed=ada -> the same mascot <chirp-ling seed="ada"> draws; other parameters still win.
 // For places where scripts can't run: README files, Notion, docs, emails that allow SVG.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { drawMascot, type MascotLook } from '../src/draw.js';
+import { drawMascot, lookFromSeed, type MascotLook } from '../src/draw.js';
 
 function one(v: string | string[] | undefined): string | undefined {
   const s = Array.isArray(v) ? v[0] : v;
@@ -18,16 +19,24 @@ function flag(v: string | undefined, fallback: boolean): boolean {
   return !['0', 'false', 'no', 'off'].includes(v.toLowerCase());
 }
 
+/** Seeds get more room than other values (the site's name box takes 80 characters), so long names match the page. */
+function seedOf(v: string | string[] | undefined): string | undefined {
+  const s = (Array.isArray(v) ? v[0] : v)?.slice(0, 100);
+  return s ? s : undefined;
+}
+
 export default function handler(req: VercelRequest, res: VercelResponse): void {
   const q = req.query;
+  const seed = seedOf(q.seed);
+  const base: MascotLook = seed ? lookFromSeed(seed) : {};
   const look: MascotLook = {
-    shape: one(q.shape) as MascotLook['shape'],
-    face: one(q.face) as MascotLook['face'],
+    shape: (one(q.shape) as MascotLook['shape']) ?? base.shape,
+    face: (one(q.face) as MascotLook['face']) ?? base.face,
     mood: one(q.mood) as MascotLook['mood'],
-    accessory: one(q.accessory) as MascotLook['accessory'],
-    color: color(one(q.color)),
-    accent: color(one(q.accent)),
-    ink: color(one(q.ink)),
+    accessory: (one(q.accessory) as MascotLook['accessory']) ?? base.accessory,
+    color: color(one(q.color)) ?? base.color,
+    accent: color(one(q.accent)) ?? base.accent,
+    ink: color(one(q.ink)) ?? base.ink,
     arms: flag(one(q.arms), true),
     feet: flag(one(q.feet), true),
     label: one(q.label) ?? 'Chirpling mascot',

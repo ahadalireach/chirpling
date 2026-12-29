@@ -331,6 +331,10 @@ td:first-child { white-space: nowrap; }
 .seed-card:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-2px); }
 .seed-card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seed-card.mine { grid-column: span 2; grid-row: span 2; align-content: center; border-color: var(--line-strong); color: var(--ink); font-weight: 600; }
+.seed-readme { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px 40px; align-items: start; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.seed-readme h3 { margin-bottom: 8px; }
+.seed-readme p { margin: 0; color: var(--muted); }
+.seed-readme pre { margin: 0 0 12px; padding: 16px; background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
 /* A soft light in the mascot's own colour follows the pointer (main.ts sets --x, --y and --glow). */
 .glow:hover { background: radial-gradient(160px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--glow, transparent) 24%, transparent), transparent 75%) var(--raised); }
 
@@ -374,6 +378,7 @@ td:first-child { white-space: nowrap; }
   .facts li { padding: 0; border-left: 0; font-size: 14px; }
   .facts b { font-size: 20px; }
 }
+@media (max-width: 760px) { .seed-readme { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 @media (max-width: 560px) { .seed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .foot-tm { margin: 0; font-size: 13px; color: var(--muted); max-width: 90ch; }

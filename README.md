@@ -178,7 +178,7 @@ Same drawing, as an SVG image. Animated by default.
 ![Mascot](https://chirpling.vercel.app/api/svg?shape=bean&mood=love&color=ffc145&accent=ff7b54&accessory=sprout)
 ```
 
-Parameters: `shape`, `face`, `mood`, `accessory`, `color`, `accent`, `ink` (hex without `#`), `arms=0`, `feet=0`, `animate=0`, `size` (px, default 160), `label`.
+Parameters: `seed`, `shape`, `face`, `mood`, `accessory`, `color`, `accent`, `ink` (hex without `#`), `arms=0`, `feet=0`, `animate=0`, `size` (px, default 160), `label`. `seed` draws the same mascot as the `seed` attribute; the other parameters still win.
 
 ## Avatars from a seed
 
@@ -190,6 +190,12 @@ Parameters: `shape`, `face`, `mood`, `accessory`, `color`, `accent`, `ink` (hex 
 import { lookFromSeed, drawMascot } from 'chirpling';
 
 const svg = drawMascot({ ...lookFromSeed(user.id), mood: 'happy' }, { size: 64 });
+```
+
+On your GitHub profile, with your username as the seed (the website's avatars section writes this line for you):
+
+```md
+[![My Chirpling](https://chirpling.vercel.app/api/svg?seed=your-username&mood=wave&size=120)](https://chirpling.vercel.app/?me=your-username#avatars)
 ```
 
 ## Just the drawing

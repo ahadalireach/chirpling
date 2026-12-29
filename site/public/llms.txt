@@ -14,7 +14,7 @@ Use it for empty states, toasts, 404 pages, form hints and first-run tours. It w
 - HTML: `<chirp-ling shape="bean" mood="happy" color="#ffc145" say="Welcome back!"></chirp-ling>`
 - React: `import { Chirpling } from 'chirpling/react'` then `<Chirpling mood="sleepy" say="Nothing new." />`
 - Code: `el.feel('celebrate')`, `await el.say('Saved!', { mood: 'happy', hideAfter: 3000 })`, `el.hush()`
-- Image: `https://chirpling.vercel.app/api/svg?shape=bean&mood=love&color=ffc145` (add `animate=0` for a still image)
+- Image: `https://chirpling.vercel.app/api/svg?shape=bean&mood=love&color=ffc145` (add `animate=0` for a still image; `seed=any-name` gives the same mascot as the seed attribute)
 - Vue: set `compilerOptions.isCustomElement` for `chirp-ling`. Angular: `CUSTOM_ELEMENTS_SCHEMA`. Next.js App Router: `chirpling/react` is already marked 'use client'.
 
 ## Options

@@ -307,7 +307,7 @@ async function copy(text: string, btn: HTMLElement, cheer = true): Promise<void>
 }
 // A copy button on every code sample in the docs.
 const copyLabel = $('.copy-install .copy-hint').textContent ?? '';
-for (const pre of $$<HTMLElement>('.doc-body pre, .image-row pre')) {
+for (const pre of $$<HTMLElement>('.doc-body pre, .image-row pre, .seed-readme pre')) {
   const box = document.createElement('div');
   box.className = 'codebox';
   pre.replaceWith(box);
@@ -380,6 +380,10 @@ function seedCard(seed: string, mine = false): HTMLButtonElement {
   return b;
 }
 
+// A shared link (?me=name) opens with that person's mascot.
+const sharedName = new URLSearchParams(location.search).get('me')?.trim();
+if (sharedName) seedInput.value = sharedName.slice(0, seedInput.maxLength);
+
 const mine = seedCard(seedInput.value || seedInput.placeholder, true);
 seedGrid.append(mine, ...SAMPLE_SEEDS.map((s) => seedCard(s)));
 
@@ -389,9 +393,33 @@ function showSeed(): void {
   mine.querySelector('span')!.textContent = seed;
   mine.style.setProperty('--glow', lookFromSeed(seed).color ?? '#ff8a4c');
   $('#seedCode').textContent = `<chirp-ling seed="${seed.replace(/"/g, '&quot;')}"></chirp-ling>`;
+  $('#readmeCode').textContent = readmeLine(seed);
 }
 seedInput.addEventListener('input', showSeed);
 showSeed();
+
+/** One Markdown line for a GitHub profile README: the mascot, linked back to this section with the same name. */
+function readmeLine(seed: string): string {
+  const q = encodeURIComponent(seed);
+  return `[![My Chirpling](${SITE}/api/svg?seed=${q}&mood=wave&size=120)](${SITE}/?me=${q}#avatars)`;
+}
+
+// Share: the phone's share sheet where there is one, otherwise copy the link.
+const shareBtn = $<HTMLButtonElement>('#shareSeed');
+shareBtn.addEventListener('click', async () => {
+  const seed = seedInput.value.trim() || seedInput.placeholder;
+  const url = `${location.origin}${location.pathname}?me=${encodeURIComponent(seed)}#avatars`;
+  const text = shareBtn.dataset.text ?? '';
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ text, url });
+      return;
+    } catch (e) {
+      if ((e as DOMException).name === 'AbortError') return;
+    }
+  }
+  void copy(`${text} ${url}`, shareBtn, false);
+});
 
 // ---------- "where it fits": still until hovered ----------
 
