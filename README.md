@@ -5,8 +5,8 @@
 <h1 align="center">chirpling</h1>
 
 <p align="center">
-  Little mascots that talk. An animated character with twelve moods, a speech bubble that types, and tiny voices made in the browser.<br />
-  One web component. Zero dependencies. About 7 kB gzipped.
+  Little mascots that talk. An animated character with twelve moods, a speech bubble that types, tiny chirps, and its words read aloud.<br />
+  One web component. Zero dependencies. About 9 kB gzipped.
 </p>
 
 <p align="center">
@@ -35,7 +35,8 @@ Empty states, onboarding, toasts, 404 pages and form errors usually get a line o
 - **A mascot per user:** `seed="ada@example.com"` always draws the same mascot, so it works as a default avatar. The seed never appears in the output.
 - **A gallery of all 2,160 designs** at [chirpling.vercel.app/gallery](https://chirpling.vercel.app/gallery/), filtered by body, extra, mood, eyes and colours. Each one copies as code or downloads as a file.
 - **Export** from the builder or the gallery as SVG, PNG, HTML, React or an image URL, animated or still.
-- **Five voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
+- **It can read its words aloud.** Add `speak` and the mascot says the bubble text in the page language while its mouth moves, using the speech voices the browser offers. No key, no server, no audio files.
+- **Five chirp voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
 - **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
 - **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
 - Respects `prefers-reduced-motion`. Text is set with `textContent`, never parsed as HTML.
@@ -117,7 +118,8 @@ pip.hush();                                  // hide the bubble
 | `say` | text for the bubble | |
 | `voice` | off, chirp, babble, bubble, robot, deep | `off` |
 | `pitch` | 0.5 to 2 | `1` |
-| `volume` | 0 to 1 | `0.6` |
+| `volume` | 0 to 1 | `0.6` (chirps), `1` (speech) |
+| `speak` | flag, a language tag (`en-GB`), a voice name, or `local` | off |
 | `size` | number (px) or any CSS length | `96` |
 | `bubble` | right, left, top, bottom | `right` |
 | `label` | name for screen readers; empty hides the figure from them | `Mascot` |
@@ -138,9 +140,28 @@ For anything else use `::part(figure)` and `::part(bubble)`.
 chirp-ling { --m-bubble-bg: #1f1b16; --m-bubble-ink: #fff; }
 ```
 
+### Spoken words
+
+```html
+<chirp-ling speak say="Your file is saved."></chirp-ling>
+<chirp-ling speak="de-DE" say="Gespeichert."></chirp-ling>
+```
+
+With `speak`, `say()` reads the text aloud as well as typing it, and the mouth moves while it talks. The voice is picked from the ones the browser offers: the page language (or the element's `lang`) first, and within it a natural-sounding voice when there is one. `speak="en-GB"` asks for a language; a voice name from `speechVoices()` (or part of one) asks for that voice. `pitch` and `volume` apply too. `say()` resolves when the voice has finished, so you can chain lines into a tour. A new line or `hush()` stops the old one.
+
+Some browsers offer online voices as well as voices on the device. With an online voice, the browser sends the text to its maker's speech service. `speak="local"` keeps to voices on the device, and stays quiet if none fits the language. Where speech isn't supported, the bubble types as usual.
+
+The same works without the element:
+
+```js
+import { speak, stopSpeaking, speechVoices } from 'chirpling';
+
+await speak('Saved!', { voice: 'en-GB', rate: 1.1 });
+```
+
 ### Sound
 
-Browsers only play sound after the person has clicked or pressed a key on the page. Chirpling waits for that, so setting `voice` never plays audio on page load. Call `unlockVoice()` from your own click handler if you want to be sure.
+Browsers only play sound after the person has clicked or pressed a key on the page. Chirpling waits for that, so setting `voice` or `speak` never plays audio on page load. Call `unlockVoice()` from your own click handler if you want to be sure.
 
 ## Image API
 

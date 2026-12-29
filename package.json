@@ -1,10 +1,10 @@
 {
   "name": "chirpling",
   "version": "0.1.0",
-  "description": "Little mascots that talk: an animated character with moods, a speech bubble and tiny voices made in the browser. One web component, zero dependencies.",
+  "description": "Little mascots that talk: an animated character with twelve moods, a speech bubble, tiny chirps and its words read aloud. One web component, zero dependencies.",
   "type": "module",
   "license": "MIT",
-  "author": "Ahad Ali",
+  "author": "Ahad Ali (https://ahadali.netlify.app)",
   "homepage": "https://chirpling.vercel.app",
   "repository": {
     "type": "git",
@@ -14,16 +14,22 @@
   "keywords": [
     "mascot",
     "web-component",
+    "custom-element",
     "animated",
     "svg",
-    "emote",
     "avatar",
+    "default-avatar",
+    "emote",
+    "speech-bubble",
+    "text-to-speech",
+    "speech-synthesis",
+    "sound",
     "onboarding",
     "empty-state",
-    "speech-bubble",
-    "sound",
+    "toast",
     "react",
-    "custom-element"
+    "vue",
+    "svelte"
   ],
   "sideEffects": [
     "./dist/auto.js",
@@ -52,7 +58,8 @@
   "unpkg": "./dist/chirpling.global.js",
   "jsdelivr": "./dist/chirpling.global.js",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsup",
