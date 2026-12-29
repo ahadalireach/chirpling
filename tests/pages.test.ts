@@ -102,8 +102,19 @@ describe('translations', () => {
   });
 
   it('has the interface strings in every language', () => {
-    const keys = Object.keys(UI.en).sort();
-    for (const [code, ui] of Object.entries(UI)) expect(Object.keys(ui).sort(), code).toEqual(keys);
+    const optional = ['spokenName']; // only where a voice would say the name wrongly
+    const keys = Object.keys(UI.en).filter((k) => !optional.includes(k)).sort();
+    for (const [code, ui] of Object.entries(UI)) {
+      expect(Object.keys(ui).filter((k) => !optional.includes(k)).sort(), code).toEqual(keys);
+      expect(ui.lines, code).toHaveLength(6);
+    }
+  });
+
+  it('gives the voice lines it can say right', () => {
+    // German voices read "Tag" as the word for day; Japanese voices often read 空 alone as sky.
+    expect(UI.de.lines.join(' ')).not.toMatch(/\bTag\b/);
+    expect(UI.ja.lines.join(' ')).not.toMatch(/空の/);
+    expect(UI.ja.spokenName).toBe('チャープリング');
   });
 });
 
@@ -124,6 +135,20 @@ describe('not-found page', () => {
     for (const entry of Object.values(text) as Array<Record<string, string>>) {
       for (const k of [...NOT_FOUND_KEYS, ...NOT_FOUND_HTML_KEYS]) expect(entry[k], `${entry.code} ${k}`).toBeTruthy();
       expect(entry['foot.made']).toContain('target="_blank"');
+    }
+  });
+});
+
+describe('search snippets', () => {
+  // Longer titles and descriptions get cut off in search results.
+  it('keeps titles and descriptions short enough to show in full', () => {
+    for (const [code, dict] of Object.entries(PAGE)) {
+      const cjk = code === 'ja' || code === 'zh-CN';
+      for (const k of ['meta.title', 'gal.meta.title', 'nf.title']) expect(dict[k].length, `${code} ${k}`).toBeLessThanOrEqual(cjk ? 40 : 60);
+      for (const k of ['meta.desc', 'gal.meta.desc']) {
+        expect(dict[k].length, `${code} ${k}`).toBeLessThanOrEqual(cjk ? 120 : 158);
+        expect(dict[k].length, `${code} ${k}`).toBeGreaterThanOrEqual(cjk ? 40 : 100);
+      }
     }
   });
 });

@@ -3,7 +3,7 @@ import {
   type MascotElement, type Mood,
 } from '../src/index.js';
 import { SITE, ui } from './i18n';
-import { wireTheme } from './chrome';
+import { wireHeader } from './chrome';
 import { downloadPng, downloadSvg, snippet, svgText, type Tab } from './snippets';
 
 defineMascot();
@@ -35,7 +35,8 @@ function startHero(): void {
   const run = heroRun;
   const step = async () => {
     const [mood, text] = lines[line++ % lines.length];
-    await hero.say(text, { mood });
+    const spoken = T.spokenName ? text.replace('Chirpling', T.spokenName) : undefined;
+    await hero.say(text, { mood, spoken });
     if (reduced || run !== heroRun) return;
     heroTimer = window.setTimeout(step, hero.hasAttribute('speak') ? 1600 : 3200);
   };
@@ -375,7 +376,7 @@ startHero();
 
 // ---------- theme ----------
 
-wireTheme();
+wireHeader();
 
 // ---------- sections ease in as they arrive ----------
 
