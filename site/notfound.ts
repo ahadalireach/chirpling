@@ -1,9 +1,9 @@
 // The not-found page: one file for the whole site, so it switches to the language in the URL (/de/..., /ja/...).
 import { defineMascot, type MascotElement } from '../src/index.js';
-import { wireTheme } from './chrome';
+import { wireHeader } from './chrome';
 
 defineMascot();
-wireTheme();
+wireHeader();
 
 type Text = Record<string, string>;
 const all: Record<string, Text> = JSON.parse(document.getElementById('nf-text')?.textContent || '{}');
@@ -20,6 +20,10 @@ if (text && text.code !== 'en') {
   for (const el of document.querySelectorAll<HTMLElement>('[data-nf-html]')) {
     const value = text[el.dataset.nfHtml ?? ''];
     if (value) el.innerHTML = value; // our own strings from i18n.ts, built into the page
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-nf-aria]')) {
+    const value = text[el.dataset.nfAria ?? ''];
+    if (value) el.setAttribute('aria-label', value);
   }
   for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-nf-href]')) a.href = text.path + (a.dataset.nfHref ?? '');
   const brand = document.querySelector<HTMLAnchorElement>('.brand');

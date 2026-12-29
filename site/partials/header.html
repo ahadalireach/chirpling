@@ -1,14 +1,18 @@
   <header class="top">
     <a class="brand" href="{{home}}">
-      <chirp-ling shape="pebble" mood="happy" size="28" label="" still></chirp-ling>
-      chirpling
+      <img class="brand-mark" src="/favicon.svg" width="30" height="30" alt="" />
+      <span>chirpling</span>
     </a>
-    <nav aria-label="{{a:nav.main}}">
-      <a class="nav-in" data-nf="nav.build" data-nf-href="#build" href="{{home}}#build">{{nav.build}}</a>
-      <a data-nf="nav.gallery" data-nf-href="gallery/" href="{{home}}gallery/">{{nav.gallery}}</a>
-      <a class="nav-in" data-nf="nav.docs" data-nf-href="#docs" href="{{home}}#docs">{{nav.docs}}</a>
-      <a href="https://www.npmjs.com/package/chirpling" aria-label="npm">{{ICON:npm}}<span class="label">npm</span></a>
-      <a href="https://github.com/ahadalireach/chirpling" aria-label="GitHub">{{ICON:github}}<span class="label">GitHub</span></a>
-      <button type="button" class="icon-btn theme" id="theme" aria-label="{{a:theme.label}}">{{ICON:sun}}{{ICON:moon}}</button>
-    </nav>
+    <div class="top-end">
+      <nav id="site-nav" aria-label="{{a:nav.main}}" data-nf-aria="nav.main" popover>
+        <a class="nav-in" data-nf="nav.build" data-nf-href="#build" href="{{home}}#build">{{nav.build}}</a>
+        <a data-nf="nav.gallery" data-nf-href="gallery/" href="{{home}}gallery/">{{nav.gallery}}</a>
+        <a class="nav-in" data-nf="nav.docs" data-nf-href="#docs" href="{{home}}#docs">{{nav.docs}}</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="https://www.npmjs.com/package/chirpling" aria-label="npm">{{ICON:npm}}<span class="label">npm</span></a>
+        <a href="https://github.com/ahadalireach/chirpling" aria-label="GitHub">{{ICON:github}}<span class="label">GitHub</span></a>
+      </nav>
+      <button type="button" class="icon-btn menu" popovertarget="site-nav" aria-label="{{a:nav.menu}}" data-nf-aria="nav.menu">{{ICON:menu}}</button>
+      <button type="button" class="icon-btn theme" id="theme" aria-label="{{a:theme.label}}" data-nf-aria="theme.label">{{ICON:sun}}{{ICON:moon}}</button>
+    </div>
   </header>

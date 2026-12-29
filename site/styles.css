@@ -67,9 +67,26 @@ h3 { font-size: 18px; }
 
 /* header */
 .top { position: sticky; top: 0; z-index: 10; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px max(20px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; text-decoration: none; }
-.top nav { display: flex; align-items: center; gap: 4px; font-size: 15px; }
-.top nav a, .icon-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: var(--radius); text-decoration: none; color: var(--muted); transition: color 150ms, background-color 150ms; }
+@supports (backdrop-filter: blur(1px)) and (background: color-mix(in srgb, red, blue)) {
+  .top { background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
+}
+/* Moving between pages: the header stays put and the page fades across (browsers without this just load the page). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .top { view-transition-name: top; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease); }
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); flex: none; }
+.brand-mark { width: 30px; height: 30px; flex: none; display: block; }
+.top-end { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.top nav { display: flex; align-items: center; gap: 2px; font-size: 15px; }
+/* The nav is a popover only for the phone menu; on wider screens it sits in the header as usual. */
+.top nav[popover] { position: static; inset: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; width: auto; height: auto; overflow: visible; }
+.nav-sep { width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
+.top .menu { display: none; }
+.top nav a[aria-current] { color: var(--ink); }
+.top nav a[aria-current]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--accent); }
+.top nav a, .icon-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: var(--radius); text-decoration: none; color: var(--muted); transition: color 150ms, background-color 150ms; }
 .top nav a:hover, .icon-btn:hover { background: var(--soft); }
 .icon-btn { border: 0; background: none; cursor: pointer; padding: 0 9px; }
 .top svg, .foot-row svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
@@ -195,8 +212,25 @@ td:first-child { white-space: nowrap; }
   .hero-figure { padding-top: 56px; }
   .output { position: static; order: -1; }
 }
+@supports not selector(:popover-open) {
+  @media (max-width: 560px) { .top nav .label, .top nav .nav-in { display: none; } }
+}
+@supports selector(:popover-open) {
+  @media (max-width: 640px) {
+    .top .menu { display: inline-flex; }
+    .top nav[popover]:not(:popover-open) { display: none; }
+    .top nav:popover-open {
+      position: fixed; inset: 60px 14px auto auto; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+      min-width: 220px; padding: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 14px 36px rgb(0 0 0 / .14); opacity: 1; translate: 0 0; transition: opacity 160ms var(--ease), translate 160ms var(--ease);
+    }
+    .top nav:popover-open a { height: 44px; padding: 0 12px; color: var(--ink); }
+    .top nav:popover-open .nav-sep { width: auto; height: 1px; margin: 4px 8px; }
+    .top nav:popover-open a[aria-current]::after { left: 0; right: auto; top: 12px; bottom: 12px; width: 3px; height: auto; }
+  }
+  @starting-style { .top nav:popover-open { opacity: 0; translate: 0 -6px; } }
+}
 @media (max-width: 560px) {
-  .top nav .label, .top nav .nav-in { display: none; }
   .top { padding-block: 8px; }
   .preview { min-height: 240px; }
   .hero h1 { font-size: 40px; }
