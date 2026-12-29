@@ -28,12 +28,19 @@ export interface Ui {
   copied: string;
   copiedLine: string;
   say: string;
-  attr: { color: string; accent: string; ink: string; say: string; size: string; bubble: string; label: string; flags: string; none: string };
+  attr: { seed: string; color: string; accent: string; ink: string; say: string; size: string; bubble: string; label: string; flags: string; none: string };
 }
 
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'seed.title': 'A mascot for every user',
+  'seed.sub': 'Give the seed attribute a name, email or user ID. The same seed always draws the same mascot, so it works as a default avatar. The seed itself never appears in the drawing.',
+  'seed.label': 'Try your name',
+  'seed.placeholder': 'Your name',
+  'seed.hint': 'Click any of them to open it in the builder.',
+  'btn.png': 'Download PNG',
+  'btn.copysvg': 'Copy SVG',
   'theme.label': 'Switch light and dark',
   'meta.title': 'Chirpling: little animated mascots that talk, as one web component',
   'meta.desc': 'Add an animated mascot to empty states, toasts and onboarding. Twelve moods, a speech bubble that types and optional voices made in the browser. Free, open source, no dependencies.',
@@ -127,6 +134,13 @@ const en: Dict = {
 };
 
 const de: Dict = {
+  'seed.title': 'Ein Maskottchen für jeden Nutzer',
+  'seed.sub': 'Gib dem Attribut seed einen Namen, eine E-Mail oder eine Nutzer-ID. Derselbe Seed zeichnet immer dasselbe Maskottchen, also taugt es als Standard-Avatar. Der Seed selbst steht nie in der Zeichnung.',
+  'seed.label': 'Probier deinen Namen',
+  'seed.placeholder': 'Dein Name',
+  'seed.hint': 'Klick auf eines, um es im Baukasten zu öffnen.',
+  'btn.png': 'PNG laden',
+  'btn.copysvg': 'SVG kopieren',
   'theme.label': 'Hell und dunkel wechseln',
   'meta.title': 'Chirpling: kleine animierte Maskottchen, die sprechen, als eine Web Component',
   'meta.desc': 'Ein animiertes Maskottchen für leere Zustände, Toasts und Onboarding. Zwölf Stimmungen, eine Sprechblase, die tippt, und optionale Stimmen aus dem Browser. Kostenlos, Open Source, ohne Abhängigkeiten.',
@@ -220,6 +234,13 @@ const de: Dict = {
 };
 
 const fr: Dict = {
+  'seed.title': 'Une mascotte pour chaque utilisateur',
+  'seed.sub': 'Donnez à l’attribut seed un nom, un e-mail ou un identifiant. Le même seed dessine toujours la même mascotte, idéale comme avatar par défaut. Le seed lui-même n’apparaît jamais dans le dessin.',
+  'seed.label': 'Essayez votre prénom',
+  'seed.placeholder': 'Votre prénom',
+  'seed.hint': 'Cliquez sur l’une d’elles pour l’ouvrir dans l’atelier.',
+  'btn.png': 'Télécharger le PNG',
+  'btn.copysvg': 'Copier le SVG',
   'theme.label': 'Basculer clair et sombre',
   'meta.title': 'Chirpling : de petites mascottes animées qui parlent, en un seul composant web',
   'meta.desc': 'Ajoutez une mascotte animée à vos états vides, notifications et parcours d’accueil. Douze humeurs, une bulle qui tape le texte et des voix optionnelles créées dans le navigateur. Gratuit, open source, sans dépendances.',
@@ -313,6 +334,13 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'seed.title': 'Una mascota para cada usuario',
+  'seed.sub': 'Pon un nombre, un correo o un ID en el atributo seed. El mismo seed siempre dibuja la misma mascota, así que sirve como avatar por defecto. El seed nunca aparece en el dibujo.',
+  'seed.label': 'Prueba tu nombre',
+  'seed.placeholder': 'Tu nombre',
+  'seed.hint': 'Haz clic en cualquiera para abrirla en el editor.',
+  'btn.png': 'Descargar PNG',
+  'btn.copysvg': 'Copiar SVG',
   'theme.label': 'Cambiar claro y oscuro',
   'meta.title': 'Chirpling: pequeñas mascotas animadas que hablan, en un solo componente web',
   'meta.desc': 'Añade una mascota animada a estados vacíos, avisos y onboarding. Doce estados de ánimo, un bocadillo que escribe y voces opcionales creadas en el navegador. Gratis, de código abierto y sin dependencias.',
@@ -406,6 +434,13 @@ const es: Dict = {
 };
 
 const ptBR: Dict = {
+  'seed.title': 'Um mascote para cada usuário',
+  'seed.sub': 'Passe um nome, e-mail ou ID no atributo seed. O mesmo seed sempre desenha o mesmo mascote, então ele serve como avatar padrão. O seed nunca aparece no desenho.',
+  'seed.label': 'Teste seu nome',
+  'seed.placeholder': 'Seu nome',
+  'seed.hint': 'Clique em qualquer um para abrir no editor.',
+  'btn.png': 'Baixar PNG',
+  'btn.copysvg': 'Copiar SVG',
   'theme.label': 'Alternar claro e escuro',
   'meta.title': 'Chirpling: pequenos mascotes animados que falam, em um único componente web',
   'meta.desc': 'Adicione um mascote animado a estados vazios, avisos e onboarding. Doze humores, um balão de fala que digita e vozes opcionais criadas no navegador. Grátis, open source e sem dependências.',
@@ -499,6 +534,13 @@ const ptBR: Dict = {
 };
 
 const ja: Dict = {
+  'seed.title': 'ユーザーごとにマスコットを',
+  'seed.sub': 'seed 属性に名前、メール、ユーザー ID を渡すだけ。同じ seed からはいつも同じマスコットが描かれるので、初期アバターに使えます。seed 自体が絵に含まれることはありません。',
+  'seed.label': '名前を入れてみる',
+  'seed.placeholder': 'あなたの名前',
+  'seed.hint': 'クリックするとビルダーで開きます。',
+  'btn.png': 'PNG をダウンロード',
+  'btn.copysvg': 'SVG をコピー',
   'theme.label': 'ライトとダークを切り替え',
   'meta.title': 'Chirpling：しゃべる小さなアニメーションマスコットを、ひとつの Web コンポーネントで',
   'meta.desc': '空の状態、トースト、オンボーディングに動くマスコットを。12 の気分、文字を打つ吹き出し、ブラウザで作る声（任意）。無料・オープンソース・依存関係なし。',
@@ -592,6 +634,13 @@ const ja: Dict = {
 };
 
 const zh: Dict = {
+  'seed.title': '每个用户都有一个吉祥物',
+  'seed.sub': '给 seed 属性传入名字、邮箱或用户 ID。同一个 seed 总会画出同一个吉祥物，所以可以当默认头像。seed 本身不会出现在图里。',
+  'seed.label': '试试你的名字',
+  'seed.placeholder': '你的名字',
+  'seed.hint': '点击任意一个即可在编辑器中打开。',
+  'btn.png': '下载 PNG',
+  'btn.copysvg': '复制 SVG',
   'theme.label': '切换浅色和深色',
   'meta.title': 'Chirpling：会说话的小动画吉祥物，一个 Web 组件搞定',
   'meta.desc': '为空状态、提示和新手引导加一个会动的吉祥物。十二种心情，会打字的对话气泡，以及在浏览器里生成的可选声音。免费、开源、零依赖。',
@@ -691,43 +740,43 @@ const UI: Record<string, Ui> = {
     lines: ["Hi! I'm a Chirpling.", 'I live in your empty states.', 'Or in a toast, maybe?', 'Pick my colours below.', 'One tag. No dependencies.', 'Or just let me nap.'],
     reactions: ['Oh! Hello.', 'Aww, thanks.', 'Again! Again!', 'You found me.', 'Was that a poke?'],
     soundOn: 'Sound on', soundOff: 'Sound off', copied: 'Copied', copiedLine: 'Copied! Go build something.', say: "Hi! I'm all yours.",
-    attr: { color: 'any CSS colour (body)', accent: 'any CSS colour (cheeks, feet, extras)', ink: 'any CSS colour (eyes, mouth)', say: 'text for the bubble', size: 'number (px) or CSS length', bubble: 'right, left, top, bottom', label: 'name for screen readers; empty hides it', flags: 'flags', none: 'none' },
+    attr: { seed: 'any text; picks a look, attributes still win', color: 'any CSS colour (body)', accent: 'any CSS colour (cheeks, feet, extras)', ink: 'any CSS colour (eyes, mouth)', say: 'text for the bubble', size: 'number (px) or CSS length', bubble: 'right, left, top, bottom', label: 'name for screen readers; empty hides it', flags: 'flags', none: 'none' },
   },
   de: {
     lines: ['Hallo! Ich bin ein Chirpling.', 'Ich wohne in leeren Zuständen.', 'Oder vielleicht in einem Toast?', 'Such mir unten Farben aus.', 'Ein Tag. Keine Abhängigkeiten.', 'Oder lass mich einfach schlafen.'],
     reactions: ['Oh! Hallo.', 'Ach, danke.', 'Nochmal! Nochmal!', 'Du hast mich gefunden.', 'War das ein Stups?'],
     soundOn: 'Ton an', soundOff: 'Ton aus', copied: 'Kopiert', copiedLine: 'Kopiert! Jetzt bau was.', say: 'Hallo! Ich gehöre dir.',
-    attr: { color: 'jede CSS-Farbe (Körper)', accent: 'jede CSS-Farbe (Wangen, Füße, Extras)', ink: 'jede CSS-Farbe (Augen, Mund)', say: 'Text für die Sprechblase', size: 'Zahl (px) oder CSS-Länge', bubble: 'right, left, top, bottom', label: 'Name für Screenreader; leer blendet es aus', flags: 'Schalter', none: 'keiner' },
+    attr: { seed: 'beliebiger Text; wählt ein Aussehen, Attribute haben Vorrang', color: 'jede CSS-Farbe (Körper)', accent: 'jede CSS-Farbe (Wangen, Füße, Extras)', ink: 'jede CSS-Farbe (Augen, Mund)', say: 'Text für die Sprechblase', size: 'Zahl (px) oder CSS-Länge', bubble: 'right, left, top, bottom', label: 'Name für Screenreader; leer blendet es aus', flags: 'Schalter', none: 'keiner' },
   },
   fr: {
     lines: ['Salut ! Je suis un Chirpling.', 'J’habite dans vos états vides.', 'Ou dans une notification, peut-être ?', 'Choisissez mes couleurs plus bas.', 'Une balise. Aucune dépendance.', 'Ou laissez-moi faire la sieste.'],
     reactions: ['Oh ! Bonjour.', 'Oh, merci.', 'Encore ! Encore !', 'Tu m’as trouvé.', 'C’était un petit coup ?'],
     soundOn: 'Son activé', soundOff: 'Son coupé', copied: 'Copié', copiedLine: 'Copié ! À vous de jouer.', say: 'Salut ! Je suis à vous.',
-    attr: { color: 'toute couleur CSS (corps)', accent: 'toute couleur CSS (joues, pieds, extras)', ink: 'toute couleur CSS (yeux, bouche)', say: 'texte de la bulle', size: 'nombre (px) ou longueur CSS', bubble: 'right, left, top, bottom', label: 'nom pour les lecteurs d’écran ; vide le masque', flags: 'options', none: 'aucun' },
+    attr: { seed: 'texte libre ; choisit une apparence, les attributs restent prioritaires', color: 'toute couleur CSS (corps)', accent: 'toute couleur CSS (joues, pieds, extras)', ink: 'toute couleur CSS (yeux, bouche)', say: 'texte de la bulle', size: 'nombre (px) ou longueur CSS', bubble: 'right, left, top, bottom', label: 'nom pour les lecteurs d’écran ; vide le masque', flags: 'options', none: 'aucun' },
   },
   es: {
     lines: ['¡Hola! Soy un Chirpling.', 'Vivo en tus estados vacíos.', '¿O quizá en un aviso?', 'Elige mis colores abajo.', 'Una etiqueta. Sin dependencias.', 'O déjame echar una siesta.'],
     reactions: ['¡Oh! Hola.', 'Ay, gracias.', '¡Otra vez! ¡Otra vez!', 'Me encontraste.', '¿Eso fue un toque?'],
     soundOn: 'Sonido activado', soundOff: 'Sonido apagado', copied: 'Copiado', copiedLine: '¡Copiado! A construir algo.', say: '¡Hola! Soy todo tuyo.',
-    attr: { color: 'cualquier color CSS (cuerpo)', accent: 'cualquier color CSS (mejillas, pies, extras)', ink: 'cualquier color CSS (ojos, boca)', say: 'texto del bocadillo', size: 'número (px) o longitud CSS', bubble: 'right, left, top, bottom', label: 'nombre para lectores de pantalla; vacío lo oculta', flags: 'opciones', none: 'ninguno' },
+    attr: { seed: 'cualquier texto; elige un aspecto, los atributos mandan', color: 'cualquier color CSS (cuerpo)', accent: 'cualquier color CSS (mejillas, pies, extras)', ink: 'cualquier color CSS (ojos, boca)', say: 'texto del bocadillo', size: 'número (px) o longitud CSS', bubble: 'right, left, top, bottom', label: 'nombre para lectores de pantalla; vacío lo oculta', flags: 'opciones', none: 'ninguno' },
   },
   'pt-BR': {
     lines: ['Oi! Eu sou um Chirpling.', 'Eu moro nos seus estados vazios.', 'Ou num aviso, quem sabe?', 'Escolha minhas cores aqui embaixo.', 'Uma tag. Sem dependências.', 'Ou me deixe tirar um cochilo.'],
     reactions: ['Ah! Olá.', 'Ah, obrigado.', 'De novo! De novo!', 'Você me achou.', 'Isso foi uma cutucada?'],
     soundOn: 'Som ligado', soundOff: 'Som desligado', copied: 'Copiado', copiedLine: 'Copiado! Bora construir.', say: 'Oi! Sou todo seu.',
-    attr: { color: 'qualquer cor CSS (corpo)', accent: 'qualquer cor CSS (bochechas, pés, extras)', ink: 'qualquer cor CSS (olhos, boca)', say: 'texto do balão', size: 'número (px) ou medida CSS', bubble: 'right, left, top, bottom', label: 'nome para leitores de tela; vazio esconde', flags: 'opções', none: 'nenhum' },
+    attr: { seed: 'qualquer texto; escolhe uma aparência, os atributos têm prioridade', color: 'qualquer cor CSS (corpo)', accent: 'qualquer cor CSS (bochechas, pés, extras)', ink: 'qualquer cor CSS (olhos, boca)', say: 'texto do balão', size: 'número (px) ou medida CSS', bubble: 'right, left, top, bottom', label: 'nome para leitores de tela; vazio esconde', flags: 'opções', none: 'nenhum' },
   },
   ja: {
     lines: ['こんにちは！Chirpling です。', '空の画面に住んでいます。', 'トーストの中もいいかも？', '下で色を選んでね。', 'タグひとつ。依存なし。', 'それとも、ひと眠りさせて。'],
     reactions: ['わっ！こんにちは。', 'えへへ、ありがとう。', 'もう一回！もう一回！', '見つかっちゃった。', 'いま、つついた？'],
     soundOn: '音あり', soundOff: '音なし', copied: 'コピーしました', copiedLine: 'コピーしたよ！作ってみよう。', say: 'こんにちは！よろしくね。',
-    attr: { color: '任意の CSS カラー（体）', accent: '任意の CSS カラー（ほっぺ、足、飾り）', ink: '任意の CSS カラー（目、口）', say: '吹き出しのテキスト', size: '数値（px）または CSS の長さ', bubble: 'right, left, top, bottom', label: 'スクリーンリーダー用の名前。空なら非表示', flags: 'フラグ', none: 'なし' },
+    attr: { seed: '任意のテキスト。見た目を選び、属性が優先されます', color: '任意の CSS カラー（体）', accent: '任意の CSS カラー（ほっぺ、足、飾り）', ink: '任意の CSS カラー（目、口）', say: '吹き出しのテキスト', size: '数値（px）または CSS の長さ', bubble: 'right, left, top, bottom', label: 'スクリーンリーダー用の名前。空なら非表示', flags: 'フラグ', none: 'なし' },
   },
   'zh-CN': {
     lines: ['你好！我是 Chirpling。', '我住在你的空状态里。', '或者住在提示里？', '在下面给我挑颜色吧。', '一个标签，零依赖。', '要不就让我睡一会儿。'],
     reactions: ['哦！你好。', '哎呀，谢谢。', '再来！再来！', '被你发现了。', '刚才是戳了我一下吗？'],
     soundOn: '声音开', soundOff: '声音关', copied: '已复制', copiedLine: '复制好了！去做点东西吧。', say: '你好！我是你的了。',
-    attr: { color: '任意 CSS 颜色（身体）', accent: '任意 CSS 颜色（脸颊、脚、装饰）', ink: '任意 CSS 颜色（眼睛、嘴巴）', say: '气泡里的文字', size: '数字（px）或 CSS 长度', bubble: 'right, left, top, bottom', label: '给读屏软件的名称；留空则隐藏', flags: '开关', none: '无' },
+    attr: { seed: '任意文本；决定外观，属性优先', color: '任意 CSS 颜色（身体）', accent: '任意 CSS 颜色（脸颊、脚、装饰）', ink: '任意 CSS 颜色（眼睛、嘴巴）', say: '气泡里的文字', size: '数字（px）或 CSS 长度', bubble: 'right, left, top, bottom', label: '给读屏软件的名称；留空则隐藏', flags: '开关', none: '无' },
   },
 };
 

@@ -21,7 +21,8 @@ Use it for empty states, toasts, 404 pages, form hints and first-run tours. It w
 - shape: pebble, bean, square, drop, ghost, cloud
 - face: dot, button, oval
 - mood: idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave
-- accessory: none, sprout, antenna, ears, horns, bow
+- accessory: none, sprout, antenna, ears, horns, bow, glasses, headphones, crown, cap
+- seed: any text (name, email, user ID) always gives the same look; use it for default avatars. `lookFromSeed(seed)` does the same in code
 - color, accent, ink: any CSS colour
 - voice: off (default), chirp, babble, bubble, robot, deep; pitch 0.5 to 2; volume 0 to 1
 - size, bubble (right, left, top, bottom), label, no-arms, no-feet, still, follow (face turns toward the pointer)

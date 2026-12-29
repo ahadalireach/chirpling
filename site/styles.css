@@ -229,3 +229,15 @@ td:first-child { white-space: nowrap; }
 /* Chinese and Japanese: break headlines at phrases, not mid-word */
 :lang(ja) h1, :lang(zh-CN) h1 { max-width: 10em; word-break: auto-phrase; line-break: strict; letter-spacing: 0; }
 :lang(ja) .lede, :lang(zh-CN) .lede { word-break: auto-phrase; }
+
+/* avatars from a seed */
+.seed-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 24px; }
+.seed-try label { font-weight: 600; font-size: 15px; }
+.seed-try .text { width: min(280px, 100%); }
+.seed-try code { color: var(--muted); }
+.seed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.seed-card { display: grid; justify-items: center; align-content: end; gap: 8px; min-height: 128px; padding: 12px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); font: 14px var(--sans); color: var(--muted); cursor: pointer; transition: border-color 150ms, color 150ms, transform 200ms var(--ease); }
+.seed-card:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-2px); }
+.seed-card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seed-card.mine { grid-column: span 2; grid-row: span 2; align-content: center; border-color: var(--line-strong); color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .seed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

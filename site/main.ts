@@ -1,5 +1,6 @@
 import {
-  ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, MOODS, SHAPES, unlockVoice, VOICES,
+  ACCESSORIES, DEFAULT_LOOK, defineMascot, drawMascot, FACES, lookFromSeed, MOODS, PALETTES, SHAPES, unlockVoice, VOICES,
+  type MascotLook,
   type MascotElement, type Mood,
 } from '../src/index.js';
 import { ui } from './i18n';
@@ -130,11 +131,6 @@ for (const [name, values] of Object.entries(OPTIONS)) {
   }
 }
 
-const PALETTES: Array<[string, string, string]> = [
-  ['#ff8a4c', '#ff5f7e', '#1f1b16'], ['#ffc145', '#ff7b54', '#1f1b16'], ['#33c3a4', '#ffd166', '#16302b'],
-  ['#ff7aa2', '#ffd6e0', '#2b1520'], ['#6c8cff', '#ffc145', '#141a33'], ['#a5b4fc', '#ffb4c6', '#1c1d33'],
-  ['#8bd17c', '#ff9f68', '#17261a'], ['#1f1b16', '#ff8a4c', '#fffdf8'], ['#f2ece0', '#ff7aa2', '#1f1b16'],
-];
 const swatches = $('#swatches');
 for (const [color, accent, ink] of PALETTES) {
   const b = document.createElement('button');
@@ -254,8 +250,9 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     await navigator.clipboard.writeText(text);
     const old = btn.innerHTML;
     btn.classList.add('done');
-    if (btn.id === 'copySnippet') btn.textContent = T.copied;
-    else btn.querySelector('.copy-hint')!.textContent = T.copied;
+    const hint = btn.querySelector('.copy-hint');
+    if (hint) hint.textContent = T.copied;
+    else btn.textContent = T.copied;
     setTimeout(() => { btn.innerHTML = old; btn.classList.remove('done'); }, 1400);
     clearInterval(heroTimer);
     void hero.say(T.copiedLine, { mood: 'celebrate' });
@@ -278,17 +275,81 @@ $('#random').addEventListener('click', () => {
   const [color, accent, ink] = r(PALETTES);
   setState({ shape: r(SHAPES), face: r(FACES), accessory: r(ACCESSORIES), mood: r(MOODS), color, accent, ink });
 });
-$('#download').addEventListener('click', () => {
-  const svg = drawMascot(
-    { ...state, shape: state.shape as never, face: state.face as never, accessory: state.accessory as never, mood: state.mood as never, label: 'Mascot' },
-    { animate: true, size: 512 },
-  );
+function currentLook(): MascotLook {
+  return {
+    shape: state.shape as MascotLook['shape'], face: state.face as MascotLook['face'],
+    accessory: state.accessory as MascotLook['accessory'], mood: state.mood as MascotLook['mood'],
+    color: state.color, accent: state.accent, ink: state.ink, arms: state.arms, feet: state.feet, label: 'Mascot',
+  };
+}
+
+function save(blob: Blob, name: string): void {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  a.download = `chirpling-${state.shape}-${state.mood}.svg`;
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const fileName = () => `chirpling-${state.shape}-${state.accessory}-${state.mood}`;
+
+$('#download').addEventListener('click', () => {
+  save(new Blob([drawMascot(currentLook(), { animate: true, size: 512 })], { type: 'image/svg+xml' }), `${fileName()}.svg`);
 });
+
+$('#copySvg').addEventListener('click', (e) => void copy(drawMascot(currentLook(), { animate: true }), e.currentTarget as HTMLElement));
+
+// PNG: draw the still SVG onto a canvas at 2x, transparent background.
+$('#png').addEventListener('click', () => {
+  const size = 512;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = size * 2;
+    canvas.height = Math.round((size * 2 * 140) / 136);
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => blob && save(blob, `${fileName()}.png`), 'image/png');
+  };
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawMascot(currentLook(), { size }))}`;
+});
+
+// ---------- avatars from a seed ----------
+
+const SAMPLE_SEEDS = ['Ada', 'Bilal', 'Chen', 'Dana', 'Emeka', 'Freya', 'Gabriel', 'Hana', 'Ivan', 'Jun', 'Kofi', 'Lina', 'Mateo', 'Nia', 'Omar', 'Priya'];
+const seedGrid = $('#seedGrid');
+const seedInput = $<HTMLInputElement>('#seedInput');
+
+function seedCard(seed: string, mine = false): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = mine ? 'seed-card mine' : 'seed-card';
+  const m = document.createElement('chirp-ling');
+  m.setAttribute('seed', seed);
+  m.setAttribute('size', mine ? '128' : '64');
+  m.setAttribute('label', '');
+  if (mine) m.setAttribute('follow', '');
+  const name = document.createElement('span');
+  name.textContent = seed;
+  b.append(m, name);
+  b.addEventListener('click', () => {
+    const l = lookFromSeed(b.querySelector('span')!.textContent || '');
+    setState({ shape: l.shape, face: l.face, accessory: l.accessory, color: l.color, accent: l.accent, ink: l.ink, mood: 'happy' });
+    $('#build').scrollIntoView({ block: 'start' });
+  });
+  return b;
+}
+
+const mine = seedCard(seedInput.value || seedInput.placeholder, true);
+seedGrid.append(mine, ...SAMPLE_SEEDS.map((s) => seedCard(s)));
+
+function showSeed(): void {
+  const seed = seedInput.value.trim() || seedInput.placeholder;
+  mine.querySelector('chirp-ling')!.setAttribute('seed', seed);
+  mine.querySelector('span')!.textContent = seed;
+  $('#seedCode').textContent = `<chirp-ling seed="${seed.replace(/"/g, '&quot;')}"></chirp-ling>`;
+}
+seedInput.addEventListener('input', showSeed);
+showSeed();
 
 // ---------- share via URL ----------
 
@@ -326,6 +387,7 @@ const ATTRS: Array<[string, string, string]> = [
   ['size', T.attr.size, '96'],
   ['bubble', 'right, left, top, bottom', 'right'],
   ['label', T.attr.label, 'Mascot'],
+  ['seed', T.attr.seed, T.attr.none],
   ['no-arms, no-feet, still, follow', T.attr.flags, 'off'],
 ];
 $('#attrTable').innerHTML = ATTRS.map(

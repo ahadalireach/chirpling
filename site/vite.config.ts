@@ -83,7 +83,7 @@ function writePages(): Record<string, string> {
   const inputs: Record<string, string> = {};
   for (const { code, path } of LANGS) {
     const prompt = encodeURIComponent(strip(t(code, 'ask.prompt')));
-    const ask = ASK.map(([name, url, icon]) => `<a href="${url}${prompt}" rel="noopener" target="_blank">${ICONS[icon]}${name}</a>`).join('\n      ');
+    const ask = ASK.map(([name, url, icon]) => `<a href="${url}${prompt}" target="_blank" rel="noopener">${ICONS[icon]}${name}</a>`).join('\n      ');
     const langs = LANGS.map((l) =>
       l.code === code
         ? `<a href="${l.path}" hreflang="${l.code}" lang="${l.code}" aria-current="page">${l.name}</a>`
@@ -102,9 +102,11 @@ function writePages(): Record<string, string> {
         if (!(k in PAGE.en)) throw new Error(`page.html: unknown key ${k}`);
         return t(code, k);
       });
+    // Links that leave the site open in a new tab.
+    const linked = html.replace(/<a href="(https?:\/\/[^"]+)"(?![^>]*\btarget=)/g, '<a href="$1" target="_blank" rel="noopener"');
     const file = resolve(here, `.${path}index.html`);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, html);
+    writeFileSync(file, linked);
     inputs[code] = file;
   }
 

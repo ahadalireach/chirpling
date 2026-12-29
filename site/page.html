@@ -74,6 +74,20 @@
       <div class="mood-grid" id="strip"></div>
     </section>
 
+    <section id="avatars" class="seeds wrap reveal" aria-labelledby="seed-title">
+      <div class="head">
+        <h2 id="seed-title">{{seed.title}}</h2>
+        <p>{{seed.sub}}</p>
+      </div>
+      <div class="seed-try">
+        <label for="seedInput">{{seed.label}}</label>
+        <input id="seedInput" class="text" type="text" placeholder="{{a:seed.placeholder}}" maxlength="80" autocomplete="off" spellcheck="false" />
+        <code id="seedCode"></code>
+      </div>
+      <div class="seed-grid" id="seedGrid"></div>
+      <p class="note">{{seed.hint}}</p>
+    </section>
+
     <section id="build" class="builder wrap reveal" aria-labelledby="build-title">
       <div class="head">
         <h2 id="build-title">{{build.title}}</h2>
@@ -124,6 +138,8 @@
             <button type="button" class="btn" id="replay">{{btn.again}}</button>
             <button type="button" class="btn" id="random">{{btn.random}}</button>
             <button type="button" class="btn" id="download">{{btn.download}}</button>
+            <button type="button" class="btn" id="png">{{btn.png}}</button>
+            <button type="button" class="btn" id="copySvg">{{btn.copysvg}}</button>
           </div>
           <div class="code">
             <div class="tabs" role="tablist" aria-label="{{a:tabs.label}}">
