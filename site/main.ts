@@ -257,6 +257,9 @@ async function copy(text: string, btn: HTMLElement): Promise<void> {
     if (btn.id === 'copySnippet') btn.textContent = T.copied;
     else btn.querySelector('.copy-hint')!.textContent = T.copied;
     setTimeout(() => { btn.innerHTML = old; btn.classList.remove('done'); }, 1400);
+    clearInterval(heroTimer);
+    void hero.say(T.copiedLine, { mood: 'celebrate' });
+    startHeroLater();
   } catch {
     /* clipboard blocked: the text is still visible to select */
   }
@@ -323,7 +326,7 @@ const ATTRS: Array<[string, string, string]> = [
   ['size', T.attr.size, '96'],
   ['bubble', 'right, left, top, bottom', 'right'],
   ['label', T.attr.label, 'Mascot'],
-  ['no-arms, no-feet, still', T.attr.flags, 'off'],
+  ['no-arms, no-feet, still, follow', T.attr.flags, 'off'],
 ];
 $('#attrTable').innerHTML = ATTRS.map(
   ([a, v, d]) => `<tr><td><code>${a}</code></td><td>${v}</td><td><code>${d}</code></td></tr>`,
@@ -346,3 +349,39 @@ img.src = '/api/svg?shape=bean&mood=love&color=ffc145&accent=ff7b54&accessory=sp
 render();
 void preview.say(state.say);
 startHero();
+
+// ---------- theme ----------
+
+$('#theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  $<HTMLMetaElement>('meta[name=theme-color]').content = dark ? '#1b1a17' : '#f2f1ed';
+  try {
+    if (dark) localStorage.theme = 'dark';
+    else localStorage.removeItem('theme');
+  } catch {
+    /* private mode: the choice just isn't kept */
+  }
+});
+
+// ---------- sections ease in as they arrive ----------
+
+if ('IntersectionObserver' in window && !reduced) {
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  for (const el of $$('.reveal')) {
+    // Anything already on screen (a deep link, a reload) shows at once.
+    if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+    io.observe(el);
+  }
+}

@@ -26,6 +26,7 @@ export interface Ui {
   soundOn: string;
   soundOff: string;
   copied: string;
+  copiedLine: string;
   say: string;
   attr: { color: string; accent: string; ink: string; say: string; size: string; bubble: string; label: string; flags: string; none: string };
 }
@@ -33,6 +34,7 @@ export interface Ui {
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'theme.label': 'Switch light and dark',
   'meta.title': 'Chirpling: little animated mascots that talk, as one web component',
   'meta.desc': 'Add an animated mascot to empty states, toasts and onboarding. Twelve moods, a speech bubble that types and optional voices made in the browser. Free, open source, no dependencies.',
   'nav.main': 'Main',
@@ -119,12 +121,13 @@ const en: Dict = {
   'ask.label': 'Ask AI about Chirpling',
   'ask.prompt': "What is Chirpling (https://chirpling.vercel.app), the open source npm package for animated mascots as a web component? How do I add it to a React or plain HTML page, and how does it compare with other mascot and avatar libraries? Link to current sources and flag anything you can't verify.",
   'lang.label': 'Language',
-  'foot.made': 'MIT licence. Made by <a href="https://github.com/ahadalireach">Ahad Ali</a>.',
+  'foot.made': 'MIT licence. Made by <a href="https://ahadali.netlify.app">Ahad Ali</a>.',
   'foot.source': 'Source',
   'foot.issue': 'Report a problem',
 };
 
 const de: Dict = {
+  'theme.label': 'Hell und dunkel wechseln',
   'meta.title': 'Chirpling: kleine animierte Maskottchen, die sprechen, als eine Web Component',
   'meta.desc': 'Ein animiertes Maskottchen für leere Zustände, Toasts und Onboarding. Zwölf Stimmungen, eine Sprechblase, die tippt, und optionale Stimmen aus dem Browser. Kostenlos, Open Source, ohne Abhängigkeiten.',
   'nav.main': 'Hauptmenü',
@@ -211,12 +214,13 @@ const de: Dict = {
   'ask.label': 'Frag eine KI zu Chirpling',
   'ask.prompt': 'Was ist Chirpling (https://chirpling.vercel.app), das Open-Source-npm-Paket für animierte Maskottchen als Web Component? Wie baue ich es in eine React- oder reine HTML-Seite ein, und wie schneidet es im Vergleich zu anderen Maskottchen- und Avatar-Bibliotheken ab? Verlinke aktuelle Quellen und markiere alles, was du nicht prüfen kannst.',
   'lang.label': 'Sprache',
-  'foot.made': 'MIT-Lizenz. Gemacht von <a href="https://github.com/ahadalireach">Ahad Ali</a>.',
+  'foot.made': 'MIT-Lizenz. Gemacht von <a href="https://ahadali.netlify.app">Ahad Ali</a>.',
   'foot.source': 'Quellcode',
   'foot.issue': 'Problem melden',
 };
 
 const fr: Dict = {
+  'theme.label': 'Basculer clair et sombre',
   'meta.title': 'Chirpling : de petites mascottes animées qui parlent, en un seul composant web',
   'meta.desc': 'Ajoutez une mascotte animée à vos états vides, notifications et parcours d’accueil. Douze humeurs, une bulle qui tape le texte et des voix optionnelles créées dans le navigateur. Gratuit, open source, sans dépendances.',
   'nav.main': 'Menu principal',
@@ -303,12 +307,13 @@ const fr: Dict = {
   'ask.label': 'Demander à une IA',
   'ask.prompt': 'Qu’est-ce que Chirpling (https://chirpling.vercel.app), le paquet npm open source de mascottes animées en composant web ? Comment l’ajouter à une page React ou HTML simple, et comment se compare-t-il aux autres bibliothèques de mascottes et d’avatars ? Cite des sources à jour et signale ce que tu ne peux pas vérifier.',
   'lang.label': 'Langue',
-  'foot.made': 'Licence MIT. Créé par <a href="https://github.com/ahadalireach">Ahad Ali</a>.',
+  'foot.made': 'Licence MIT. Créé par <a href="https://ahadali.netlify.app">Ahad Ali</a>.',
   'foot.source': 'Code source',
   'foot.issue': 'Signaler un problème',
 };
 
 const es: Dict = {
+  'theme.label': 'Cambiar claro y oscuro',
   'meta.title': 'Chirpling: pequeñas mascotas animadas que hablan, en un solo componente web',
   'meta.desc': 'Añade una mascota animada a estados vacíos, avisos y onboarding. Doce estados de ánimo, un bocadillo que escribe y voces opcionales creadas en el navegador. Gratis, de código abierto y sin dependencias.',
   'nav.main': 'Menú principal',
@@ -395,12 +400,13 @@ const es: Dict = {
   'ask.label': 'Pregunta a una IA',
   'ask.prompt': '¿Qué es Chirpling (https://chirpling.vercel.app), el paquete npm de código abierto de mascotas animadas como componente web? ¿Cómo lo añado a una página React o HTML simple, y cómo se compara con otras librerías de mascotas y avatares? Enlaza fuentes actuales y señala lo que no puedas verificar.',
   'lang.label': 'Idioma',
-  'foot.made': 'Licencia MIT. Hecho por <a href="https://github.com/ahadalireach">Ahad Ali</a>.',
+  'foot.made': 'Licencia MIT. Hecho por <a href="https://ahadali.netlify.app">Ahad Ali</a>.',
   'foot.source': 'Código',
   'foot.issue': 'Informar de un problema',
 };
 
 const ptBR: Dict = {
+  'theme.label': 'Alternar claro e escuro',
   'meta.title': 'Chirpling: pequenos mascotes animados que falam, em um único componente web',
   'meta.desc': 'Adicione um mascote animado a estados vazios, avisos e onboarding. Doze humores, um balão de fala que digita e vozes opcionais criadas no navegador. Grátis, open source e sem dependências.',
   'nav.main': 'Menu principal',
@@ -487,12 +493,13 @@ const ptBR: Dict = {
   'ask.label': 'Pergunte a uma IA',
   'ask.prompt': 'O que é o Chirpling (https://chirpling.vercel.app), o pacote npm open source de mascotes animados como componente web? Como adiciono numa página React ou HTML puro, e como ele se compara a outras bibliotecas de mascotes e avatares? Cite fontes atuais e aponte o que você não conseguir verificar.',
   'lang.label': 'Idioma',
-  'foot.made': 'Licença MIT. Feito por <a href="https://github.com/ahadalireach">Ahad Ali</a>.',
+  'foot.made': 'Licença MIT. Feito por <a href="https://ahadali.netlify.app">Ahad Ali</a>.',
   'foot.source': 'Código',
   'foot.issue': 'Relatar um problema',
 };
 
 const ja: Dict = {
+  'theme.label': 'ライトとダークを切り替え',
   'meta.title': 'Chirpling：しゃべる小さなアニメーションマスコットを、ひとつの Web コンポーネントで',
   'meta.desc': '空の状態、トースト、オンボーディングに動くマスコットを。12 の気分、文字を打つ吹き出し、ブラウザで作る声（任意）。無料・オープンソース・依存関係なし。',
   'nav.main': 'メイン',
@@ -579,12 +586,13 @@ const ja: Dict = {
   'ask.label': 'AI に聞く',
   'ask.prompt': 'Chirpling（https://chirpling.vercel.app）とは何ですか？アニメーションするマスコットを Web コンポーネントとして提供するオープンソースの npm パッケージです。React や素の HTML のページにどう追加するか、ほかのマスコットやアバターのライブラリと比べてどうかを教えてください。最新の情報源へのリンクを付け、確認できない点は明示してください。',
   'lang.label': '言語',
-  'foot.made': 'MIT ライセンス。作者 <a href="https://github.com/ahadalireach">Ahad Ali</a>。',
+  'foot.made': 'MIT ライセンス。作者 <a href="https://ahadali.netlify.app">Ahad Ali</a>。',
   'foot.source': 'ソース',
   'foot.issue': '問題を報告',
 };
 
 const zh: Dict = {
+  'theme.label': '切换浅色和深色',
   'meta.title': 'Chirpling：会说话的小动画吉祥物，一个 Web 组件搞定',
   'meta.desc': '为空状态、提示和新手引导加一个会动的吉祥物。十二种心情，会打字的对话气泡，以及在浏览器里生成的可选声音。免费、开源、零依赖。',
   'nav.main': '主导航',
@@ -671,7 +679,7 @@ const zh: Dict = {
   'ask.label': '问问 AI',
   'ask.prompt': 'Chirpling（https://chirpling.vercel.app）是什么？它是一个把动画吉祥物做成 Web 组件的开源 npm 包。怎样把它加到 React 或纯 HTML 页面里？和其他吉祥物、头像类库相比如何？请附上最新的来源链接，并标出无法核实的内容。',
   'lang.label': '语言',
-  'foot.made': 'MIT 许可证。作者 <a href="https://github.com/ahadalireach">Ahad Ali</a>。',
+  'foot.made': 'MIT 许可证。作者 <a href="https://ahadali.netlify.app">Ahad Ali</a>。',
   'foot.source': '源代码',
   'foot.issue': '报告问题',
 };
@@ -682,43 +690,43 @@ const UI: Record<string, Ui> = {
   en: {
     lines: ["Hi! I'm a Chirpling.", 'I live in your empty states.', 'Or in a toast, maybe?', 'Pick my colours below.', 'One tag. No dependencies.', 'Or just let me nap.'],
     reactions: ['Oh! Hello.', 'Aww, thanks.', 'Again! Again!', 'You found me.', 'Was that a poke?'],
-    soundOn: 'Sound on', soundOff: 'Sound off', copied: 'Copied', say: "Hi! I'm all yours.",
+    soundOn: 'Sound on', soundOff: 'Sound off', copied: 'Copied', copiedLine: 'Copied! Go build something.', say: "Hi! I'm all yours.",
     attr: { color: 'any CSS colour (body)', accent: 'any CSS colour (cheeks, feet, extras)', ink: 'any CSS colour (eyes, mouth)', say: 'text for the bubble', size: 'number (px) or CSS length', bubble: 'right, left, top, bottom', label: 'name for screen readers; empty hides it', flags: 'flags', none: 'none' },
   },
   de: {
     lines: ['Hallo! Ich bin ein Chirpling.', 'Ich wohne in leeren Zuständen.', 'Oder vielleicht in einem Toast?', 'Such mir unten Farben aus.', 'Ein Tag. Keine Abhängigkeiten.', 'Oder lass mich einfach schlafen.'],
     reactions: ['Oh! Hallo.', 'Ach, danke.', 'Nochmal! Nochmal!', 'Du hast mich gefunden.', 'War das ein Stups?'],
-    soundOn: 'Ton an', soundOff: 'Ton aus', copied: 'Kopiert', say: 'Hallo! Ich gehöre dir.',
+    soundOn: 'Ton an', soundOff: 'Ton aus', copied: 'Kopiert', copiedLine: 'Kopiert! Jetzt bau was.', say: 'Hallo! Ich gehöre dir.',
     attr: { color: 'jede CSS-Farbe (Körper)', accent: 'jede CSS-Farbe (Wangen, Füße, Extras)', ink: 'jede CSS-Farbe (Augen, Mund)', say: 'Text für die Sprechblase', size: 'Zahl (px) oder CSS-Länge', bubble: 'right, left, top, bottom', label: 'Name für Screenreader; leer blendet es aus', flags: 'Schalter', none: 'keiner' },
   },
   fr: {
     lines: ['Salut ! Je suis un Chirpling.', 'J’habite dans vos états vides.', 'Ou dans une notification, peut-être ?', 'Choisissez mes couleurs plus bas.', 'Une balise. Aucune dépendance.', 'Ou laissez-moi faire la sieste.'],
     reactions: ['Oh ! Bonjour.', 'Oh, merci.', 'Encore ! Encore !', 'Tu m’as trouvé.', 'C’était un petit coup ?'],
-    soundOn: 'Son activé', soundOff: 'Son coupé', copied: 'Copié', say: 'Salut ! Je suis à vous.',
+    soundOn: 'Son activé', soundOff: 'Son coupé', copied: 'Copié', copiedLine: 'Copié ! À vous de jouer.', say: 'Salut ! Je suis à vous.',
     attr: { color: 'toute couleur CSS (corps)', accent: 'toute couleur CSS (joues, pieds, extras)', ink: 'toute couleur CSS (yeux, bouche)', say: 'texte de la bulle', size: 'nombre (px) ou longueur CSS', bubble: 'right, left, top, bottom', label: 'nom pour les lecteurs d’écran ; vide le masque', flags: 'options', none: 'aucun' },
   },
   es: {
     lines: ['¡Hola! Soy un Chirpling.', 'Vivo en tus estados vacíos.', '¿O quizá en un aviso?', 'Elige mis colores abajo.', 'Una etiqueta. Sin dependencias.', 'O déjame echar una siesta.'],
     reactions: ['¡Oh! Hola.', 'Ay, gracias.', '¡Otra vez! ¡Otra vez!', 'Me encontraste.', '¿Eso fue un toque?'],
-    soundOn: 'Sonido activado', soundOff: 'Sonido apagado', copied: 'Copiado', say: '¡Hola! Soy todo tuyo.',
+    soundOn: 'Sonido activado', soundOff: 'Sonido apagado', copied: 'Copiado', copiedLine: '¡Copiado! A construir algo.', say: '¡Hola! Soy todo tuyo.',
     attr: { color: 'cualquier color CSS (cuerpo)', accent: 'cualquier color CSS (mejillas, pies, extras)', ink: 'cualquier color CSS (ojos, boca)', say: 'texto del bocadillo', size: 'número (px) o longitud CSS', bubble: 'right, left, top, bottom', label: 'nombre para lectores de pantalla; vacío lo oculta', flags: 'opciones', none: 'ninguno' },
   },
   'pt-BR': {
     lines: ['Oi! Eu sou um Chirpling.', 'Eu moro nos seus estados vazios.', 'Ou num aviso, quem sabe?', 'Escolha minhas cores aqui embaixo.', 'Uma tag. Sem dependências.', 'Ou me deixe tirar um cochilo.'],
     reactions: ['Ah! Olá.', 'Ah, obrigado.', 'De novo! De novo!', 'Você me achou.', 'Isso foi uma cutucada?'],
-    soundOn: 'Som ligado', soundOff: 'Som desligado', copied: 'Copiado', say: 'Oi! Sou todo seu.',
+    soundOn: 'Som ligado', soundOff: 'Som desligado', copied: 'Copiado', copiedLine: 'Copiado! Bora construir.', say: 'Oi! Sou todo seu.',
     attr: { color: 'qualquer cor CSS (corpo)', accent: 'qualquer cor CSS (bochechas, pés, extras)', ink: 'qualquer cor CSS (olhos, boca)', say: 'texto do balão', size: 'número (px) ou medida CSS', bubble: 'right, left, top, bottom', label: 'nome para leitores de tela; vazio esconde', flags: 'opções', none: 'nenhum' },
   },
   ja: {
     lines: ['こんにちは！Chirpling です。', '空の画面に住んでいます。', 'トーストの中もいいかも？', '下で色を選んでね。', 'タグひとつ。依存なし。', 'それとも、ひと眠りさせて。'],
     reactions: ['わっ！こんにちは。', 'えへへ、ありがとう。', 'もう一回！もう一回！', '見つかっちゃった。', 'いま、つついた？'],
-    soundOn: '音あり', soundOff: '音なし', copied: 'コピーしました', say: 'こんにちは！よろしくね。',
+    soundOn: '音あり', soundOff: '音なし', copied: 'コピーしました', copiedLine: 'コピーしたよ！作ってみよう。', say: 'こんにちは！よろしくね。',
     attr: { color: '任意の CSS カラー（体）', accent: '任意の CSS カラー（ほっぺ、足、飾り）', ink: '任意の CSS カラー（目、口）', say: '吹き出しのテキスト', size: '数値（px）または CSS の長さ', bubble: 'right, left, top, bottom', label: 'スクリーンリーダー用の名前。空なら非表示', flags: 'フラグ', none: 'なし' },
   },
   'zh-CN': {
     lines: ['你好！我是 Chirpling。', '我住在你的空状态里。', '或者住在提示里？', '在下面给我挑颜色吧。', '一个标签，零依赖。', '要不就让我睡一会儿。'],
     reactions: ['哦！你好。', '哎呀，谢谢。', '再来！再来！', '被你发现了。', '刚才是戳了我一下吗？'],
-    soundOn: '声音开', soundOff: '声音关', copied: '已复制', say: '你好！我是你的了。',
+    soundOn: '声音开', soundOff: '声音关', copied: '已复制', copiedLine: '复制好了！去做点东西吧。', say: '你好！我是你的了。',
     attr: { color: '任意 CSS 颜色（身体）', accent: '任意 CSS 颜色（脸颊、脚、装饰）', ink: '任意 CSS 颜色（眼睛、嘴巴）', say: '气泡里的文字', size: '数字（px）或 CSS 长度', bubble: 'right, left, top, bottom', label: '给读屏软件的名称；留空则隐藏', flags: '开关', none: '无' },
   },
 };

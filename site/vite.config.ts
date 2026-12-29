@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { siClaude, siGithub, siGoogle, siNpm, siPerplexity } from 'simple-icons';
 import { LANGS, PAGE, SITE, t, ui } from './i18n';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -9,12 +10,26 @@ const here = dirname(fileURLToPath(import.meta.url));
 const esc = (s: string) => s.replace(/&(?!nbsp;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
 
+// Brand marks from Simple Icons (CC0). OpenAI and Grok aren't there, so those get plain shapes, not copied logos.
+const svg = (d: string, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}><path d="${d}"/></svg>`;
+const ICONS: Record<string, string> = {
+  github: svg(siGithub.path),
+  npm: svg(siNpm.path),
+  claude: svg(siClaude.path),
+  perplexity: svg(siPerplexity.path),
+  google: svg(siGoogle.path),
+  chat: svg('M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v10h2v2l2.3-2H20V6H4Z'),
+  grok: svg('M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.6 2 1.4 1.4L7.4 18 6 16.6 16.6 6Z'),
+  sun: svg('M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0-6 1 3h-2l1-3Zm0 22-1-3h2l-1 3ZM1 12l3-1v2l-3-1Zm22 0-3 1v-2l3 1ZM4.2 4.2l2.8 1.4L5.6 7 4.2 4.2Zm15.6 15.6L17 18.4l1.4-1.4 1.4 2.8Zm0-15.6L18.4 7 17 5.6l2.8-1.4ZM4.2 19.8 5.6 17 7 18.4l-2.8 1.4Z', ' class="sun"'),
+  moon: svg('M14.5 2.5A9.5 9.5 0 1 0 21.5 15a7.5 7.5 0 0 1-7-12.5Z', ' class="moon"'),
+};
+
 const ASK = [
-  ['ChatGPT', 'https://chatgpt.com/?q='],
-  ['Claude', 'https://claude.ai/new?q='],
-  ['Perplexity', 'https://www.perplexity.ai/search?q='],
-  ['Google AI Mode', 'https://www.google.com/search?udm=50&q='],
-  ['Grok', 'https://grok.com/?q='],
+  ['ChatGPT', 'https://chatgpt.com/?q=', 'chat'],
+  ['Claude', 'https://claude.ai/new?q=', 'claude'],
+  ['Perplexity', 'https://www.perplexity.ai/search?q=', 'perplexity'],
+  ['Google AI Mode', 'https://www.google.com/search?udm=50&q=', 'google'],
+  ['Grok', 'https://grok.com/?q=', 'grok'],
 ];
 
 function seo(code: string, path: string): string {
@@ -40,7 +55,7 @@ function seo(code: string, path: string): string {
         softwareVersion: '0.1.0', license: 'https://opensource.org/licenses/MIT',
         image: `${SITE}/og.png`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        author: { '@type': 'Person', name: 'Ahad Ali', url: 'https://github.com/ahadalireach' },
+        author: { '@type': 'Person', name: 'Ahad Ali', url: 'https://ahadali.netlify.app', sameAs: ['https://github.com/ahadalireach'] },
         sameAs: ['https://github.com/ahadalireach/chirpling', 'https://www.npmjs.com/package/chirpling'],
       },
       {
@@ -64,11 +79,11 @@ function seo(code: string, path: string): string {
 
 /** Writes index.html for every language from page.html, plus sitemap.xml and llms.txt. */
 function writePages(): Record<string, string> {
-  const template = readFileSync(resolve(here, 'page.html'), 'utf8').replace(/<!-- Source for every language.*?-->\n/, '');
+  const template = readFileSync(resolve(here, 'page.html'), 'utf8').replace(/<!-- Source for every language.*?-->\r?\n/, '');
   const inputs: Record<string, string> = {};
   for (const { code, path } of LANGS) {
     const prompt = encodeURIComponent(strip(t(code, 'ask.prompt')));
-    const ask = ASK.map(([name, url]) => `<a href="${url}${prompt}" rel="noopener" target="_blank">${name}</a>`).join('\n      ');
+    const ask = ASK.map(([name, url, icon]) => `<a href="${url}${prompt}" rel="noopener" target="_blank">${ICONS[icon]}${name}</a>`).join('\n      ');
     const langs = LANGS.map((l) =>
       l.code === code
         ? `<a href="${l.path}" hreflang="${l.code}" lang="${l.code}" aria-current="page">${l.name}</a>`
@@ -79,6 +94,7 @@ function writePages(): Record<string, string> {
       .replace('{{ASK}}', ask)
       .replace('{{LANGS}}', langs)
       .replace('{{SOUND_OFF}}', ui(code).soundOff)
+      .replace(/\{\{ICON:(\w+)\}\}/g, (_, k) => ICONS[k] ?? '')
       .replace(/\{\{lang\}\}/g, code)
       .replace(/\{\{home\}\}/g, path)
       .replace(/\{\{a:([\w.]+)\}\}/g, (_, k) => esc(strip(t(code, k))))

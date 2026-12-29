@@ -8,7 +8,7 @@
   <meta name="description" content="{{a:meta.desc}}" />
   <meta name="author" content="Ahad Ali" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#f2f1ed" />
   {{SEO}}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Chirpling" />
@@ -23,6 +23,8 @@
   <meta name="twitter:description" content="{{a:meta.desc}}" />
   <meta name="twitter:image" content="https://chirpling.vercel.app/og.png" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try{if(localStorage.theme==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#1b1a17"}}catch{}</script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -34,8 +36,9 @@
     <nav aria-label="{{a:nav.main}}">
       <a href="#build">{{nav.build}}</a>
       <a href="#docs">{{nav.docs}}</a>
-      <a href="https://www.npmjs.com/package/chirpling">npm</a>
-      <a href="https://github.com/ahadalireach/chirpling">GitHub</a>
+      <a href="https://www.npmjs.com/package/chirpling" aria-label="npm">{{ICON:npm}}<span class="label">npm</span></a>
+      <a href="https://github.com/ahadalireach/chirpling" aria-label="GitHub">{{ICON:github}}<span class="label">GitHub</span></a>
+      <button type="button" class="icon-btn theme" id="theme" aria-label="{{a:theme.label}}">{{ICON:sun}}{{ICON:moon}}</button>
     </nav>
   </header>
 
@@ -55,7 +58,7 @@
         <p class="note">{{hero.note}}</p>
       </div>
       <figure class="hero-figure">
-        <chirp-ling id="hero" shape="pebble" mood="wave" accessory="sprout" size="clamp(140px, 20vw, 210px)" bubble="top" label="{{a:hero.label}}"></chirp-ling>
+        <chirp-ling id="hero" shape="pebble" mood="wave" accessory="sprout" size="clamp(140px, 20vw, 210px)" bubble="top" follow label="{{a:hero.label}}"></chirp-ling>
         <figcaption>
           <button type="button" id="sound" class="link-btn" aria-pressed="false">{{SOUND_OFF}}</button>
           <span>{{hero.poke}}</span>
@@ -63,7 +66,7 @@
       </figure>
     </section>
 
-    <section class="moods wrap" aria-labelledby="moods-title">
+    <section class="moods wrap reveal" aria-labelledby="moods-title">
       <div class="head">
         <h2 id="moods-title">{{moods.title}}</h2>
         <p>{{moods.sub}}</p>
@@ -71,7 +74,7 @@
       <div class="mood-grid" id="strip"></div>
     </section>
 
-    <section id="build" class="builder wrap" aria-labelledby="build-title">
+    <section id="build" class="builder wrap reveal" aria-labelledby="build-title">
       <div class="head">
         <h2 id="build-title">{{build.title}}</h2>
         <p>{{build.sub}}</p>
@@ -136,7 +139,7 @@
       </div>
     </section>
 
-    <section class="fits wrap" aria-labelledby="fits-title">
+    <section class="fits wrap reveal" aria-labelledby="fits-title">
       <div class="head">
         <h2 id="fits-title">{{fits.title}}</h2>
         <p>{{fits.sub}}</p>
@@ -171,7 +174,7 @@
       </div>
     </section>
 
-    <section id="docs" class="docs wrap" aria-labelledby="docs-title">
+    <section id="docs" class="docs wrap reveal" aria-labelledby="docs-title">
       <div class="head">
         <h2 id="docs-title">{{docs.title}}</h2>
         <p>{{docs.sub}}</p>
@@ -220,7 +223,7 @@ pip.hush();                       // hide the bubble</code></pre>
       </div>
     </section>
 
-    <section id="image" class="image-api wrap" aria-labelledby="image-title">
+    <section id="image" class="image-api wrap reveal" aria-labelledby="image-title">
       <div class="head">
         <h2 id="image-title">{{img.title}}</h2>
         <p>{{img.sub}}</p>
@@ -234,7 +237,7 @@ pip.hush();                       // hide the bubble</code></pre>
       </div>
     </section>
 
-    <section id="faq" class="faq wrap" aria-labelledby="faq-title">
+    <section id="faq" class="faq wrap reveal" aria-labelledby="faq-title">
       <div class="head">
         <h2 id="faq-title">{{faq.title}}</h2>
       </div>
