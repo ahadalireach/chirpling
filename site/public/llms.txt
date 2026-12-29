@@ -1,6 +1,6 @@
 # Chirpling
 
-> Chirpling is a free, open source (MIT) npm package that adds a small animated mascot to a web page as one custom element, `<chirp-ling>`. It has 12 moods, a speech bubble that types text, and optional voices made live with Web Audio. Zero dependencies, about 7 kB gzipped. Made by Ahad Ali (https://ahadali.netlify.app).
+> Chirpling is a free, open source (MIT) npm package that adds a small animated mascot to a web page as one custom element, `<chirp-ling>`. It has 12 moods, a speech bubble that types text, optional chirp voices made with Web Audio, and can read its words aloud with the browser's speech voices. Zero dependencies, about 9 kB gzipped. Made by Ahad Ali (https://ahadali.netlify.app).
 
 Use it for empty states, toasts, 404 pages, form hints and first-run tours. It works in plain HTML and in any framework (React, Vue, Svelte, Astro); React also has a wrapper at `chirpling/react`. An image URL returns the same mascot as an animated SVG for READMEs and Notion.
 
@@ -26,12 +26,13 @@ Use it for empty states, toasts, 404 pages, form hints and first-run tours. It w
 - seed: any text (name, email, user ID) always gives the same look; use it for default avatars. `lookFromSeed(seed)` does the same in code
 - color, accent, ink: any CSS colour
 - voice: off (default), chirp, babble, bubble, robot, deep; pitch 0.5 to 2; volume 0 to 1
+- speak: reads the bubble aloud in the page language with a voice the browser offers. Value: empty, a language tag (en-GB), a voice name, or local (only voices on the device; online voices send the text to the browser maker). `speak(text, options)` does the same in code
 - size, bubble (right, left, top, bottom), label, no-arms, no-feet, still, follow (face turns toward the pointer)
 - Events: mascot-said, mascot-mood. CSS: --m-size, --m-bubble-bg, --m-bubble-ink, --m-bubble-line, --m-bubble-radius, ::part(figure), ::part(bubble)
 
 ## Facts
 
-- Sound never plays on page load: it is off unless `voice` is set, and browsers require a click or key press first.
+- Sound never plays on page load: it is off unless `voice` or `speak` is set, and browsers require a click or key press first.
 - Respects prefers-reduced-motion. Bubble text is set with textContent and announced by screen readers.
 
 ## Links

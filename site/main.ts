@@ -43,6 +43,7 @@ soundBtn.addEventListener('click', () => {
   if (on) unlockVoice();
   soundBtn.setAttribute('aria-pressed', String(on));
   soundBtn.textContent = on ? T.soundOn : T.soundOff;
+  hero.toggleAttribute('speak', on); // with sound on, the hero reads its lines in the page language
   if (on) {
     hero.setAttribute('voice', 'chirp');
     preview.setAttribute('voice', state.voice === 'off' ? 'chirp' : state.voice);
@@ -94,14 +95,14 @@ MOODS.forEach((mood, i) => {
 
 interface State {
   shape: string; face: string; accessory: string; mood: string; voice: string;
-  color: string; accent: string; ink: string; pitch: number; arms: boolean; feet: boolean; still: boolean; say: string;
+  color: string; accent: string; ink: string; pitch: number; arms: boolean; feet: boolean; still: boolean; speak: boolean; say: string;
 }
 
 const preview = $<MascotElement>('#preview');
 const defaults: State = {
   shape: DEFAULT_LOOK.shape, face: DEFAULT_LOOK.face, accessory: 'sprout', mood: 'happy', voice: 'off',
   color: DEFAULT_LOOK.color, accent: DEFAULT_LOOK.accent, ink: DEFAULT_LOOK.ink,
-  pitch: 1, arms: true, feet: true, still: false, say: T.say,
+  pitch: 1, arms: true, feet: true, still: false, speak: false, say: T.say,
 };
 let state: State = { ...defaults, ...readHash() };
 
@@ -158,7 +159,7 @@ function setState(patch: Partial<State>, speak = true): void {
   state = { ...state, ...patch };
   render();
   if (moodChanged) preview.feel(state.mood as Mood);
-  if (speak && (patch.mood || patch.say !== undefined)) void preview.say(state.say);
+  if (speak && (patch.mood || patch.say !== undefined || patch.speak)) void preview.say(state.say);
   writeHash();
 }
 
@@ -173,6 +174,7 @@ function render(): void {
   preview.toggleAttribute('no-arms', !state.arms);
   preview.toggleAttribute('no-feet', !state.feet);
   preview.toggleAttribute('still', state.still);
+  preview.toggleAttribute('speak', state.speak);
 
   for (const name of Object.keys(OPTIONS)) {
     for (const b of $$(`.opts[data-name="${name}"] .opt`)) {
@@ -187,6 +189,7 @@ function render(): void {
   $<HTMLInputElement>('input[name="arms"]').checked = state.arms;
   $<HTMLInputElement>('input[name="feet"]').checked = state.feet;
   $<HTMLInputElement>('input[name="still"]').checked = state.still;
+  $<HTMLInputElement>('input[name="speak"]').checked = state.speak;
   const sayInput = $<HTMLInputElement>('input[name="say"]');
   if (sayInput.value !== state.say) sayInput.value = state.say;
   renderSnippet();
@@ -332,6 +335,7 @@ const ATTRS: Array<[string, string, string]> = [
   ['bubble', 'right, left, top, bottom', 'right'],
   ['label', T.attr.label, 'Mascot'],
   ['seed', T.attr.seed, T.attr.none],
+  ['speak', T.attr.speak, 'off'],
   ['no-arms, no-feet, still, follow', T.attr.flags, 'off'],
 ];
 $('#attrTable').innerHTML = ATTRS.map(

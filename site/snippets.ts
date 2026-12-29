@@ -14,6 +14,8 @@ export interface Design {
   feet: boolean;
   /** No animation at all: the `still` attribute, animate=0 in image links. */
   still: boolean;
+  /** Read the bubble aloud with a voice on the device. */
+  speak?: boolean;
   voice?: string;
   pitch?: number;
   say?: string;
@@ -52,13 +54,13 @@ export function snippet(tab: Tab, d: Design): string {
   const pairs = changed(d);
   if (tab === 'html') {
     const attrs = pairs.map(([k, v]) => ` ${k}="${v}"`).join('') +
-      (d.arms ? '' : ' no-arms') + (d.feet ? '' : ' no-feet') + (d.still ? ' still' : '') +
+      (d.arms ? '' : ' no-arms') + (d.feet ? '' : ' no-feet') + (d.still ? ' still' : '') + (d.speak ? ' speak' : '') +
       (d.say ? ` say="${escAttr(d.say)}"` : '');
     return `<script src="https://cdn.jsdelivr.net/npm/chirpling"></script>\n\n<chirp-ling${attrs}></chirp-ling>`;
   }
   if (tab === 'react') {
     const props = pairs.map(([k, v]) => (k === 'pitch' ? ` ${k}={${v}}` : ` ${k}="${v}"`)).join('') +
-      (d.arms ? '' : ' arms={false}') + (d.feet ? '' : ' feet={false}') + (d.still ? ' still' : '') +
+      (d.arms ? '' : ' arms={false}') + (d.feet ? '' : ' feet={false}') + (d.still ? ' still' : '') + (d.speak ? ' speak' : '') +
       (d.say ? ` say="${escAttr(d.say)}"` : '');
     return `import { Chirpling } from 'chirpling/react';\n\nexport function Hello() {\n  return <Chirpling${props} />;\n}`;
   }

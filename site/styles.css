@@ -294,3 +294,4 @@ main > section.gal-top { border-top: 0; }
 @media (max-width: 560px) {
   .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.range + .check-line { display: flex; margin-top: 12px; }

@@ -31,6 +31,12 @@ describe('snippets', () => {
     expect(svgText(base)).toContain('@keyframes');
   });
 
+  it('adds speak when the words are read aloud', () => {
+    const d = { ...base, speak: true };
+    expect(snippet('html', d)).toContain('<chirp-ling speak></chirp-ling>');
+    expect(snippet('react', d)).toContain('<Chirpling speak />');
+  });
+
   it('escapes the speech text', () => {
     const d = { ...base, say: 'Hi "there" <b>&' };
     expect(snippet('html', d)).toContain('say="Hi &quot;there&quot; &lt;b>&amp;"');
