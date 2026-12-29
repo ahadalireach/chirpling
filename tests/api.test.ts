@@ -39,3 +39,12 @@ describe('GET /api/svg', () => {
     expect(r.body).not.toContain('<style>');
   });
 });
+
+describe('GET /api/svg accessories', () => {
+  it('draws every accessory, and falls back for names it does not know', () => {
+    expect(call({ accessory: 'halo' }).body).toContain('m-halo');
+    const old = call({ accessory: 'headphones' });
+    expect(old.status).toBe(200);
+    expect(old.body.startsWith('<svg')).toBe(true);
+  });
+});

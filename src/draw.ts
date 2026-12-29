@@ -8,7 +8,7 @@ export const MOODS = [
   'idle', 'happy', 'love', 'wink', 'surprised', 'thinking',
   'confused', 'sad', 'sleepy', 'angry', 'celebrate', 'wave',
 ] as const;
-export const ACCESSORIES = ['none', 'sprout', 'antenna', 'ears', 'horns', 'bow', 'glasses', 'headphones', 'crown', 'cap'] as const;
+export const ACCESSORIES = ['none', 'sprout', 'antenna', 'ears', 'horns', 'bow', 'glasses', 'halo', 'crown', 'cap'] as const;
 
 export type Shape = (typeof SHAPES)[number];
 export type Face = (typeof FACES)[number];
@@ -306,10 +306,10 @@ function accessory(l: Required<MascotLook>, def: ShapeDef, behind: boolean): str
       return behind ? '' :
         `<path d="M60 ${t + 2}V${t - 12}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` +
         `<circle class="m-glow" cx="60" cy="${t - 15}" r="5" fill="${accent}"/>`;
-    case 'headphones':
-      return behind
-        ? `<path d="M${def.side - 1} 56C${def.side - 1} ${t - 16} ${121 - def.side} ${t - 16} ${121 - def.side} 56" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
-        : `<g fill="${accent}" stroke="${ink}" stroke-width="2.5"><rect x="${def.side - 8}" y="45" width="13" height="25" rx="6"/><rect x="${115 - def.side}" y="45" width="13" height="25" rx="6"/></g>`;
+    case 'halo':
+      return behind ? '' :
+        `<g class="m-halo" fill="none"><ellipse cx="60" cy="${t - 13}" rx="17" ry="4.5" stroke="${ink}" stroke-width="7" opacity=".14"/>` +
+        `<ellipse cx="60" cy="${t - 13}" rx="17" ry="4.5" stroke="#ffd75e" stroke-width="3.5"/></g>`;
     case 'crown':
       return behind ? '' :
         `<path d="M45 ${t + 5}L43 ${t - 13}L52 ${t - 4}L60 ${t - 17}L68 ${t - 4}L77 ${t - 13}L75 ${t + 5}Z" fill="#ffc83d" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>` +
