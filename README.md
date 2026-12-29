@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://chirpling.vercel.app">Website and builder</a> ·
+  <a href="https://chirpling.vercel.app/gallery/">Gallery</a> ·
   <a href="#install">Install</a> ·
   <a href="#use-it">Use it</a> ·
   <a href="#image-api">Image API</a>
@@ -32,7 +33,8 @@ Empty states, onboarding, toasts, 404 pages and form errors usually get a line o
 - **A speech bubble** that types text and is read out by screen readers.
 - **`follow`** makes the face turn toward the pointer.
 - **A mascot per user:** `seed="ada@example.com"` always draws the same mascot, so it works as a default avatar. The seed never appears in the output.
-- **Export** from the builder as animated SVG, PNG, HTML, React or an image URL.
+- **A gallery of all 2,160 designs** at [chirpling.vercel.app/gallery](https://chirpling.vercel.app/gallery/), filtered by body, extra, mood, eyes and colours. Each one copies as code or downloads as a file.
+- **Export** from the builder or the gallery as SVG, PNG, HTML, React or an image URL, animated or still.
 - **Five voices** (chirp, babble, bubble, robot, deep) made live with Web Audio. No sound files, and off unless you turn it on.
 - **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
 - **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
@@ -72,7 +74,21 @@ export function EmptyInbox() {
 }
 ```
 
-The ref gives you the element, so `ref.current.say('Saved!')` works.
+The ref gives you the element, so `ref.current.say('Saved!')` works. The React entry is marked `'use client'`, so it works in the Next.js App Router, and it renders on the server without errors.
+
+### Other frameworks
+
+`<chirp-ling>` is a standard custom element. Import `chirpling/auto` once in client code, then use the tag. A few frameworks need to be told about the tag:
+
+```js
+// Vue: vite.config.ts
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'chirp-ling' } } })
+
+// Angular: the component that uses it
+@Component({ schemas: [CUSTOM_ELEMENTS_SCHEMA] })
+```
+
+Svelte, Solid, Astro and plain pages need nothing extra.
 
 ### Make it react
 
@@ -93,7 +109,7 @@ pip.hush();                                  // hide the bubble
 | `shape` | pebble, bean, square, drop, ghost, cloud | `pebble` |
 | `face` | dot, button, oval | `button` |
 | `mood` | idle, happy, love, wink, surprised, thinking, confused, sad, sleepy, angry, celebrate, wave | `idle` |
-| `accessory` | none, sprout, antenna, ears, horns, bow, glasses, headphones, crown, cap | `none` |
+| `accessory` | none, sprout, antenna, ears, horns, bow, glasses, halo, crown, cap | `none` |
 | `seed` | any text: picks shape, face, extra and colours; other attributes still win | |
 | `color` | any CSS colour (body) | `#ff8a4c` |
 | `accent` | any CSS colour (cheeks, feet, extras) | `#ff5f7e` |

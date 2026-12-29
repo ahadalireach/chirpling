@@ -4,12 +4,12 @@
 
 First release.
 
-- `<chirp-ling>` web component: 6 shapes, 3 faces, 6 accessories, 12 moods, any colours.
+- `<chirp-ling>` web component: 6 shapes, 3 faces, 10 accessories (sprout, antenna, ears, horns, bow, glasses, halo, crown, cap or none), 12 moods, any colours. `PALETTES` export with 12 colour sets.
 - `seed` attribute and `lookFromSeed()`: the same text always gives the same mascot, for default avatars.
-- Ten accessories, including glasses, headphones, crown and cap. `PALETTES` export.
 - `follow` attribute: the face turns toward the pointer (off with reduced motion).
 - Speech bubble with typing, `say()`, `hush()`, `feel()` and the `mascot-said` / `mascot-mood` events.
 - Five Web Audio voices plus mood cues. Off by default.
-- `chirpling/react` wrapper.
+- `chirpling/react` wrapper, marked `'use client'` and safe to render on the server.
+- `still` attribute turns all motion off; `animate=0` does the same for the image API.
 - `drawMascot()` for plain SVG strings.
 - Image API at `/api/svg`.

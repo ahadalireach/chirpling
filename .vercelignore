@@ -1,0 +1,9 @@
+# Uploaded by the Vercel CLI: only what the build needs.
+NOTES.md
+.preview
+.env*
+.vercel
+dist
+site/dist
+coverage
+node_modules
