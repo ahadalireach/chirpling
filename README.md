@@ -24,6 +24,10 @@
   <a href="./LICENSE"><img src="https://img.shields.io/npm/l/chirpling?color=ff8a4c" alt="MIT license" /></a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ahadalireach/chirpling/main/docs/demo.gif" width="360" alt="An empty inbox gets a Chirpling mascot that types &quot;Nothing here yet. I'll wait.&quot;, then it shows its moods: idle, love, surprised, thinking, sad, angry, celebrate and wave" />
+</p>
+
 ---
 
 Empty states, onboarding, toasts, 404 pages and form errors usually get a line of grey text. Chirpling puts a small character there instead: it can look happy, confused or sleepy, say a line in a speech bubble, and (if you want) chirp while it types.
@@ -40,6 +44,14 @@ Empty states, onboarding, toasts, 404 pages and form errors usually get a line o
 - **Works anywhere HTML works**: plain pages, React, Vue, Svelte, Astro, WordPress. A small React wrapper is included.
 - **An image URL** for places where scripts can't run: GitHub READMEs, Notion, docs.
 - Respects `prefers-reduced-motion`. Text is set with `textContent`, never parsed as HTML.
+
+## Get your own mascot
+
+Type your GitHub username in the [avatars section](https://chirpling.vercel.app/#avatars) and paste the line it gives you into your profile README. The same name always draws the same mascot, and anyone who clicks it can make their own:
+
+[![My Chirpling](https://chirpling.vercel.app/api/svg?seed=ahadalireach&mood=wave&size=96)](https://chirpling.vercel.app/?me=ahadalireach#avatars)
+
+Put yours on your profile? Show it in [Show and tell](https://github.com/ahadalireach/chirpling/discussions/categories/show-and-tell).
 
 ## Install
 
@@ -192,7 +204,7 @@ import { lookFromSeed, drawMascot } from 'chirpling';
 const svg = drawMascot({ ...lookFromSeed(user.id), mood: 'happy' }, { size: 64 });
 ```
 
-On your GitHub profile, with your username as the seed (the website's avatars section writes this line for you):
+On your GitHub profile, with your username as the seed (the website's avatars section writes this line for you; see [Get your own mascot](#get-your-own-mascot)):
 
 ```md
 [![My Chirpling](https://chirpling.vercel.app/api/svg?seed=your-username&mood=wave&size=120)](https://chirpling.vercel.app/?me=your-username#avatars)
@@ -216,6 +228,8 @@ npm test          # vitest
 npm run build     # package into dist/
 npm run site:dev  # the website, with the builder
 ```
+
+If Chirpling saves you a screen of grey text, a star on [GitHub](https://github.com/ahadalireach/chirpling) helps other people find it.
 
 ## License
 

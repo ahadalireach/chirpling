@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- README: a short demo at the top, and "Get your own mascot" for your GitHub profile.
+- Clearer npm description and keywords. No code changes.
+
 ## 0.1.3
 
 - The light sheen on the body no longer shows as a grey crescent outside the outline on dark backgrounds. Drawings are otherwise unchanged.
