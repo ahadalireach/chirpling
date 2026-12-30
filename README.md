@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ahadalireach/chirpling/main/docs/demo.gif" width="360" alt="An empty inbox gets a Chirpling mascot that types &quot;Nothing here yet. I'll wait.&quot;, then it shows its moods: idle, love, surprised, thinking, sad, angry, celebrate and wave" />
+  <a href="https://chirpling.vercel.app"><img src="https://raw.githubusercontent.com/ahadalireach/chirpling/main/site/public/og.png" width="100%" alt="Animated mascots that talk: an orange Chirpling waves and says &quot;Hi! I can talk.&quot; next to a winking ghost and a mascot with a crown" /></a>
 </p>
 
 ---
