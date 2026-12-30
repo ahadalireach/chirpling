@@ -8,6 +8,7 @@
   <main>
     <section class="hero wrap">
       <div class="hero-copy">
+        <a href="https://www.npmjs.com/package/chirpling" class="release">{{ICON:npm}}<span>chirpling</span><b>v{{VERSION}}</b></a>
         <h1>{{hero.title}}</h1>
         <p class="lede">{{hero.lede}}</p>
         <div class="install">
@@ -55,7 +56,7 @@
     </div>
 
     <section class="moods wrap tint tint-warm reveal" aria-labelledby="moods-title">
-      <div class="head">
+      <div class="head center">
         <h2 id="moods-title">{{moods.title}}</h2>
         <p>{{moods.sub}}</p>
       </div>
@@ -63,7 +64,7 @@
     </section>
 
     <section id="avatars" class="seeds wrap reveal" aria-labelledby="seed-title">
-      <div class="head">
+      <div class="head center">
         <h2 id="seed-title">{{seed.title}}</h2>
         <p>{{seed.sub}}</p>
       </div>
@@ -87,7 +88,7 @@
     </section>
 
     <section id="build" class="builder wrap reveal" aria-labelledby="build-title">
-      <div class="head">
+      <div class="head center">
         <h2 id="build-title">{{build.title}}</h2>
         <p>{{build.sub}}</p>
       </div>
@@ -156,7 +157,7 @@
     </section>
 
     <section class="fits wrap tint tint-cool reveal" aria-labelledby="fits-title">
-      <div class="head">
+      <div class="head center">
         <h2 id="fits-title">{{fits.title}}</h2>
         <p>{{fits.sub}}</p>
       </div>
@@ -196,6 +197,8 @@
         <p>{{docs.sub}}</p>
       </div>
 
+      <div class="doc-layout">
+      <nav class="doc-nav" id="docNav" aria-label="{{a:docs.title}}"></nav>
       <div class="doc-body">
         <h3>{{d.install}}</h3>
         <p>{{d.script}}</p>
@@ -259,6 +262,7 @@ await speak('Saved!', { voice: 'en-GB', rate: 1.1 });</code></pre>
         <h3>{{d.sound}}</h3>
         <p>{{d.sound.p}}</p>
       </div>
+      </div>
     </section>
 
     <section id="image" class="image-api wrap reveal" aria-labelledby="image-title">
@@ -276,7 +280,7 @@ await speak('Saved!', { voice: 'en-GB', rate: 1.1 });</code></pre>
     </section>
 
     <section id="faq" class="faq wrap reveal" aria-labelledby="faq-title">
-      <div class="head">
+      <div class="head center">
         <h2 id="faq-title">{{faq.title}}</h2>
       </div>
       <div class="faq-list">
@@ -285,6 +289,20 @@ await speak('Saved!', { voice: 'en-GB', rate: 1.1 });</code></pre>
         <details><summary>{{faq.q3}}</summary><div class="faq-a"><p>{{faq.a3}}</p></div></details>
         <details><summary>{{faq.q4}}</summary><div class="faq-a"><p>{{faq.a4}}</p></div></details>
         <details><summary>{{faq.q5}}</summary><div class="faq-a"><p>{{faq.a5}}</p></div></details>
+      </div>
+    </section>
+
+    <section class="end wrap reveal" aria-labelledby="end-title">
+      <chirp-ling id="endMascot" shape="pebble" mood="happy" accessory="sprout" size="128" label=""></chirp-ling>
+      <h2 id="end-title">{{end.title}}</h2>
+      <p>{{end.sub}}</p>
+      <div class="install">
+        <code>npm i chirpling</code>
+        <button class="copy-install" type="button"><span class="copy-hint">{{copy}}</span></button>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="#build">{{hero.open}}</a>
+        <a class="btn" href="{{home}}gallery/">{{nav.gallery}}</a>
       </div>
     </section>
   </main>

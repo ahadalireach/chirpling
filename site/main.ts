@@ -320,7 +320,39 @@ for (const pre of $$<HTMLElement>('.doc-body pre, .image-row pre, .seed-readme p
   box.append(pre, btn);
 }
 $('#copySnippet').addEventListener('click', (e) => void copy(snippetNow(), e.currentTarget as HTMLElement));
-$('.copy-install').addEventListener('click', (e) => void copy('npm i chirpling', e.currentTarget as HTMLElement));
+for (const btn of $$<HTMLElement>('.copy-install')) btn.addEventListener('click', () => void copy('npm i chirpling', btn));
+
+// The docs get a list of their parts beside them, made from the headings, so it is in the page's language.
+const docNav = $('#docNav');
+const docLinks = new Map<Element, HTMLAnchorElement>();
+$$<HTMLElement>('.doc-body h3').forEach((h, i) => {
+  h.id = `doc-${i + 1}`;
+  const a = document.createElement('a');
+  a.href = `#${h.id}`;
+  a.textContent = h.textContent;
+  docNav.append(a);
+  docLinks.set(h, a);
+});
+if ('IntersectionObserver' in window) {
+  // Mark the part being read: the last heading that has passed the top third of the screen.
+  const passed = new Set<Element>();
+  const mark = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) passed.add(e.target);
+        else passed.delete(e.target);
+      }
+      let current: HTMLAnchorElement | undefined;
+      for (const [h, a] of docLinks) {
+        a.removeAttribute('aria-current');
+        if (passed.has(h)) current = a;
+      }
+      current?.setAttribute('aria-current', 'true');
+    },
+    { rootMargin: '0px 0px -66% 0px' },
+  );
+  for (const h of docLinks.keys()) mark.observe(h);
+}
 
 $('#replay').addEventListener('click', () => {
   unlockVoice();

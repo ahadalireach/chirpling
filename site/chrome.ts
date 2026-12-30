@@ -37,7 +37,7 @@ function wireTheme(): void {
     if (dark) document.documentElement.dataset.theme = 'dark';
     else delete document.documentElement.dataset.theme;
     const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
-    if (meta) meta.content = dark ? '#1b1a17' : '#f2f1ed';
+    if (meta) meta.content = dark ? '#191714' : '#fbf9f5';
     try {
       if (dark) localStorage.theme = 'dark';
       else localStorage.removeItem('theme');
