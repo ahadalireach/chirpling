@@ -103,6 +103,9 @@ function seo(code: string, tpl: Template): string {
     `<link rel="canonical" href="${url}" />`,
     alternates,
     `<link rel="alternate" hreflang="x-default" href="${SITE}/${tpl.sub}" />`,
+    // For agents: the Markdown version of the page (written in English only) and the catalog of what the site offers them.
+    ...(code === 'en' ? [`<link rel="alternate" type="text/markdown" href="${SITE}/${tpl.sub}index.md" />`] : []),
+    `<link rel="ai-catalog" href="/.well-known/ai-catalog.json" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:locale" content="${lang.og}" />`,
     others,

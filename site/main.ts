@@ -5,6 +5,7 @@ import {
 import { SITE, ui } from './i18n';
 import { wireHeader } from './chrome';
 import { downloadPng, downloadSvg, snippet, svgText, type Tab } from './snippets';
+import { registerAgentTools } from './webmcp';
 
 defineMascot();
 
@@ -570,6 +571,7 @@ startHero();
 // ---------- theme ----------
 
 wireHeader();
+registerAgentTools();
 
 // ---------- sections ease in as they arrive ----------
 

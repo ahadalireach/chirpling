@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { agentFiles } from './build-agents';
 import { here, renderNotFound, renderPages, sitemap } from './build-pages';
 
-/** Writes every language page (generated, git-ignored) and the sitemap, and returns them as build inputs. */
+/** Writes every language page, the sitemap and the files for agents (all generated, git-ignored); returns the pages as build inputs. */
 function writePages(): Record<string, string> {
   const inputs: Record<string, string> = {};
   for (const page of [...renderPages(), renderNotFound()]) {
@@ -13,6 +14,11 @@ function writePages(): Record<string, string> {
     inputs[page.name] = file;
   }
   writeFileSync(resolve(here, 'public/sitemap.xml'), sitemap());
+  for (const [path, text] of Object.entries(agentFiles())) {
+    const file = resolve(here, 'public', path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
   return inputs;
 }
 

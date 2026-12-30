@@ -1,0 +1,31 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Chirpling"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:chirpling.vercel.app:mascot:skill",
+      "displayName": "Add a Chirpling mascot",
+      "type": "text/markdown",
+      "url": "https://chirpling.vercel.app/.well-known/agent-skills/chirpling/SKILL.md",
+      "representativeQueries": [
+        "add an animated mascot to my web page",
+        "show a friendly character in an empty state",
+        "make a default avatar from a username",
+        "add a mascot with a speech bubble in React"
+      ]
+    },
+    {
+      "identifier": "urn:air:chirpling.vercel.app:mascot:api",
+      "displayName": "Chirpling image API",
+      "type": "application/vnd.oai.openapi+json;version=3.1",
+      "url": "https://chirpling.vercel.app/openapi.json",
+      "representativeQueries": [
+        "get an animated mascot SVG for a README",
+        "draw a cute mascot image from a name",
+        "free mascot image URL for Notion or docs"
+      ]
+    }
+  ]
+}
