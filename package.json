@@ -1,6 +1,6 @@
 {
   "name": "chirpling",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Animated mascots that talk: a web component with twelve moods, a typing speech bubble, tiny chirps and its words read aloud. Default avatars from any name. Zero dependencies.",
   "type": "module",
   "license": "MIT",

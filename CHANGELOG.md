@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- README: a picture at the top instead of the moving demo. No code changes.
+
 ## 0.1.4
 
 - README: a short demo at the top, and "Get your own mascot" for your GitHub profile.
